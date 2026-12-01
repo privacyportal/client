@@ -12,6 +12,7 @@
   export let mainList = undefined;
   export let listItem = undefined;
   export let column = undefined;
+  export let wrap = undefined;
   export let textCentered = undefined;
   export let border = undefined;
   export let rounded = undefined;
@@ -52,6 +53,7 @@
   style:--padding-mobile={paddingMobile}
   style:--margin={margin}
   class:column
+  class:wrap
   class:border
   class:rounded
   class:rounded-icon={roundedIcon}
@@ -111,6 +113,10 @@
 
   .container.column {
     flex-direction: column;
+  }
+
+  .container.wrap {
+    flex-wrap: wrap;
   }
 
   .text-centered {

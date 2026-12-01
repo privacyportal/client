@@ -57,8 +57,7 @@
 
   const SUPPORT_TOPICS = [
     { text: 'Select the topic', disabled: true, selected: true },
-    { text: 'Usage Question', value: 'usage' },
-    { text: 'Private Account Question', value: 'support' },
+    { text: 'Account Question', value: 'support' },
     { text: 'Mail Deliverability Issue', value: 'mail_deliverability' },
     { text: 'Report Privacy Alias Rejection', value: 'rejection' },
     { text: 'Report Issue', value: 'issue' },
@@ -121,15 +120,6 @@
     <h4 class="no-margin">Have a question?</h4>
     <span class="sm">Most likely you will find your answer on our Frequently Asked Questions page.</span>
     <Button on:click={gotoExt(`${LANDING_CLIENT_URL}/mail-relay/support`)} primary rounded>Open FAQ page</Button>
-    <hr class="divider sm-v-margin" />
-    <span class="sm">Check out our Community site for previously answered questions or post your new question there.</span>
-    <Button on:click={gotoExt('https://community.privacyportal.org')} primary rounded>Open Community Site</Button>
-    <GridContainer template_columns="18px auto" align_items="center" margin="0 0 0 0" gap="0.5rem">
-      <AnnouncementIcon color="var(--icon-color)" dimension="18px" />
-      <span class="note"
-        >Remember, don't post any personal information such as emails or IP addresses to the Community site. For account specific questions, we recommend you directly contact support.</span
-      >
-    </GridContainer>
   </FlexContainer>
   <FlexContainer column padding="1rem" bgColor="var(--new-layer-color)" gap="0.5rem" rounded>
     <h4 class="no-margin">Contact Support</h4>
@@ -138,13 +128,7 @@
       <Select bind:value={supportTopic} height="35px" options={SUPPORT_TOPICS} />
       {#if supportTopic}
         <FlexContainer column align_items="strech" padding="0.5rem" gap="0.5rem" width="100%">
-          {#if supportTopic === 'usage'}
-            <span class="sm"
-              >For general info or usage questions, please check out the FAQ and our Community site for previously answered questions. If your question hasn't already been answered, please post it to
-              the Community site where our moderators will be happy to help.</span
-            >
-            <Button on:click={gotoExt('https://community.privacyportal.org')} primary rounded>Open Community Site</Button>
-          {:else if supportTopic === 'support'}
+          {#if supportTopic === 'support'}
             <Form on:submit={handleSubmitSupportRequest} width="100%">
               <FlexContainer column gap="0.5rem">
                 <TextArea name="body" placeholder="Enter your question" required bind:value={message} disabled={submitting} />
@@ -177,7 +161,7 @@
                   <Select bind:value={mailDeliverabilityType} height="35px" options={MAIL_DELIVERABILITY_OPTIONS} />
                   <InputLabel>
                     <AlternateEmailIcon slot="icon" />
-                    <Input slot="input" name="domain" placeholder="domain" pattern="^\S+(\.\S+)+$" icon bind:value={domain} />
+                    <Input slot="input" name="domain" placeholder="domain" autocomplete="off" pattern="^\S+(\.\S+)+$" icon bind:value={domain} />
                   </InputLabel>
                 </GridContainer>
                 <Button type="submit" disabled={submitting} padding="0.5rem 1rem" primary rounded>Report Issue</Button>

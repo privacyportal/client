@@ -11,7 +11,7 @@
   import Logo from '$lib/components/svg/Logo.svelte';
   import FilePicker from '$lib/components/common/FilePicker.svelte';
   import VisibilityOffIcon from '$lib/components/materialIcons/VisibilityOffIcon.svelte';
-  import { isEnhancedProtection } from '$lib/stores/account';
+  import { sessionAccess } from '$lib/stores/account';
   import PrintIcon from '$lib/components/materialIcons/PrintIcon.svelte';
   import LargeFileIcon from '$lib/components/materialIcons/LargeFileIcon.svelte';
   import { fmtSize } from '$lib/modules/utils';
@@ -35,6 +35,8 @@
   let inviteURL;
   let sending = false;
   let loading = true;
+
+  $: accountFeatures = $sessionAccess?.products?.core?.features ?? {};
 
   $: prepareFile(file);
 
@@ -69,9 +71,9 @@
             const blob = await cachedFile.blob();
             await fsCache.delete('pdf-file');
             const pdfFile = new File([blob], 'ephemeral.pdf', { type: blob.type });
-            const maxFileSize = isEnhancedProtection ? MAX_FILE_SIZE.enhanced : MAX_FILE_SIZE.basic;
+            const maxFileSize = accountFeatures?.enhanced_sharing ? MAX_FILE_SIZE.enhanced : MAX_FILE_SIZE.basic;
             if (pdfFile.size > maxFileSize) {
-              throw new CustomError({ message: `File size cannot exceed ${fmtSize(maxFileSize)}.${isEnhancedProtection ? '' : ' Please upgrade to share larger files.'}` });
+              throw new CustomError({ message: `File size cannot exceed ${fmtSize(maxFileSize)}.${accountFeatures?.enhanced_sharing ? '' : ' Please upgrade to share larger files.'}` });
             }
             file = pdfFile;
           }
@@ -96,7 +98,7 @@
 {#if file}
   <FlexContainer column padding="1rem" align_items="flex-start" justify_content="flex-start" gap="1rem">
     <FlexContainer width="100%" align_items="center" justify_content="flex-start">
-      <h1 class="no-margin">File Sharing</h1>
+      <h1 class="no-margin">PDF Sharing</h1>
     </FlexContainer>
     <FlexContainer column align_items="center" justify_content="center" bgColor="var(--new-layer-color)" gap="0px" rounded>
       <GridContainer align_items="center" template_columns="40% 1fr" gap="0.5rem">
@@ -162,14 +164,14 @@
       <FlexContainer column align_items="center" justify_content="center" gap="1rem" width="auto">
         <FlexContainer width="auto" column align_items="center" justify_content="center" gap="0.5rem">
           <Logo dimension="8rem" color="var(--primary-color)" opacity="1" animated={loading} />
-          <h4 class="no-margin unselectable">File Sharing</h4>
+          <h4 class="no-margin unselectable">PDF Sharing</h4>
           <span class="sm unselectable">Your personal info remains private.</span>
         </FlexContainer>
         {#if !loading}
           <br />
           <FlexContainer width="auto" column gap="1.5rem">
             <FilePicker
-              maxSize={isEnhancedProtection ? MAX_FILE_SIZE.enhanced : MAX_FILE_SIZE.basic}
+              maxSize={accountFeatures?.enhanced_sharing ? MAX_FILE_SIZE.enhanced : MAX_FILE_SIZE.basic}
               width="100%"
               height="auto"
               padding="0.1rem 0.5rem 0.1rem 0.3rem"
@@ -185,7 +187,7 @@
                 <FlexContainer align_items="center" justify_content="center" gap="0.3rem">
                   <strong><small>Select PDF File</small></strong>
                 </FlexContainer>
-                {#if isEnhancedProtection}
+                {#if accountFeatures?.enhanced_sharing}
                   <span class="xs">Size cannot exceed 30MB.</span>
                 {:else}
                   <span class="xs">Size cannot exceed 1MB with Basic Protection.</span>

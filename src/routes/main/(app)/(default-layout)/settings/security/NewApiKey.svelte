@@ -98,7 +98,7 @@
     <FlexContainer column gap="0.5rem" nooverflow>
       <Form on:submit={handleNewApiKey} width="100%">
         <FlexContainer column gap="0.5rem">
-          <Input type="text" placeholder="Label" maxlength="50" bind:value={label} />
+          <Input type="text" placeholder="Label" autocomplete="auto" maxlength="50" bind:value={label} />
           <Button type="submit" primary rounded disabled={submitting}>
             {#if submitting}
               Creating Key...

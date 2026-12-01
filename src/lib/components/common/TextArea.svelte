@@ -10,6 +10,9 @@
   export let minlength = undefined;
   export let maxlength = undefined;
   export let pattern = undefined;
+  export let wide = undefined;
+  export let bidi = undefined;
+  export let autocomplete = undefined;
   export let flexgrow = false;
   export let disabled = false;
   export let rows = 5;
@@ -110,9 +113,12 @@
   {maxlength}
   {pattern}
   {...validateFn && { 'data-custom-validate': 'true' }}
+  {autocomplete}
   {disabled}
   class:flexgrow
   class:dragover
+  class:wide
+  class:bidi
 />
 
 <style>
@@ -128,6 +134,10 @@
 
   textarea:focus {
     outline-color: var(--primary-color) !important;
+  }
+
+  textarea.wide {
+    width: 100%;
   }
 
   textarea.flexgrow {
@@ -149,5 +159,9 @@
 
   textarea.dragover {
     filter: brightness(var(--hover-brightness));
+  }
+
+  textarea.bidi {
+    unicode-bidi: plaintext;
   }
 </style>

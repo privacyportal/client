@@ -22,15 +22,15 @@
   import ShareIcon from '$lib/components/materialIcons/ShareIcon.svelte';
   import { displayError } from '$lib/modules/errors';
   import { activateAddress, createAddress, deactivateAddress, deleteAddress, editAddress, newAddress } from '$lib/modules/requests';
-  import { gotoPage } from '$lib/modules/routingUtils';
   import { convertToHostname, writeValueToClipboard } from '$lib/modules/utils';
-  import { isEnhancedProtection, session, cryptoTasks } from '$lib/stores/account';
+  import { session, cryptoTasks, sessionAccess } from '$lib/stores/account';
   import { MAX_LABEL_LENGTH, MAX_NOTE_LENGTH, newAddressSuggestion } from '$lib/stores/mail';
   import { activeAccountsById } from '$lib/stores/relay';
   import { onMount } from 'svelte';
   import NewRecipient from './NewRecipient.svelte';
   import AddressActivity from './AddressActivity.svelte';
   import { encryptAddressData } from '$lib/modules/mrelayUtil';
+  import UpgradePrompt from '$lib/components/entitlements/UpgradePrompt.svelte';
 
   export let editMode = false;
   export let id = undefined;
@@ -54,6 +54,10 @@
   let generatingAddress = false;
   let activationChanging = false;
   let silentModeChanging = false;
+
+  $: isDefaultPlan = $sessionAccess?.products?.core?.default;
+  $: accountFeatures = $sessionAccess?.products?.core?.features;
+  $: accountResources = $sessionAccess?.products?.core?.resources;
 
   $: _label = label;
   $: _note = note;
@@ -372,7 +376,7 @@
       <FlexContainer align_items="center" justify_content="space-between">
         <h4 class="no-margin">Privacy Alias</h4>
         {#if editMode}
-          {#if $isEnhancedProtection && activeProfile}
+          {#if accountFeatures?.email_encryption && activeProfile}
             <Tag backgroundColor={deactivated_at ? 'var(--disabled-color)' : 'var(--positive-color)'} padding="0.1rem 0.2rem">
               <LockIcon dimension="13px" color="var(--color)" />
               <small>{activeProfile.type === 'pgp' ? 'PGP' : 'S/MIME'}</small>
@@ -396,7 +400,7 @@
             {/if}
           </GridContainer>
         </Button>
-        {#if !editMode && $isEnhancedProtection}
+        {#if !editMode && (accountResources?.mailboxes ?? 1) > 1}
           <Button on:click={generateAddress} height="auto" width="fit-content" padding="0.1rem" disabled={loading} blendin rounded xsmall>change address</Button>
         {/if}
       </FlexContainer>
@@ -419,7 +423,7 @@
             <Select height="25px" on:change={handleFwdToChanged} bind:value={_fwd_to} options={relayAccountsSelectOptions} disabled={activationChanging} />
           {/if}
 
-          {#if !oauth_app_id && $isEnhancedProtection && deactivated_at}
+          {#if !oauth_app_id && (accountFeatures?.advanced_filters || bounce) && deactivated_at}
             <FlexContainer column bgColor="var(--new-layer-color)" margin="0.5rem 0 0 0" padding="0.5rem" gap="0.5rem" rounded>
               <FlexContainer align_items="center" justify_content="space-between">
                 <h6 class="no-margin">Reject Incoming Mail</h6>
@@ -444,23 +448,13 @@
     </FlexContainer>
 
     {#if editMode}
-      {#if !$isEnhancedProtection && !deactivated_at}
-        <FlexContainer column bgColor="var(--new-layer-color)" padding="1.5rem" gap="0.7rem" rounded mobileScale>
-          <h4 class="no-margin">Get Enhanced Protection</h4>
-          <GridContainer gap="0.25rem" align_items="center" template_columns="20px auto">
-            <CheckCircleIcon dimension="18px" /><span><small>Get Unlimited Privacy Aliases</small></span>
-            <CheckCircleIcon dimension="18px" /><span><small>Add up to 5 personal emails</small></span>
-            <CheckCircleIcon dimension="18px" /><span><small>Encrypt emails with PGP or S/MIME</small></span>
-            <CheckCircleIcon dimension="18px" /><span><small>Send Encrypted Outbound Mail</small></span>
-            <CheckCircleIcon dimension="18px" /><span><small>Stop metadata leaks</small></span>
-            <CheckCircleIcon dimension="18px" /><span><small>And much more...</small></span>
-          </GridContainer>
-          <Button on:click={gotoPage('/account')} padding="0.3rem 0.4rem" primary rounded><small>Go to Account</small></Button>
-        </FlexContainer>
-      {:else if $isEnhancedProtection}
+      {#if !accountFeatures?.email_encryption && !deactivated_at}
+        <UpgradePrompt product="core"/>
+      {:else if accountFeatures?.outbound_mail || !isDefaultPlan}
         {#if !deactivated_at && !oauth_app_id}
-          <NewRecipient {id} acct_id={fwd_to} privacyAddress={value} />
+          <NewRecipient {id} acct_id={fwd_to} privacyAddress={value} disabled={!accountFeatures?.outbound_mail} />
         {/if}
+      {:else if accountFeatures?.metrics}
         <AddressActivity {metrics} />
       {/if}
     {/if}

@@ -8,7 +8,13 @@ export function parseJwtBody(token) {
 }
 
 export function bufferToBase64(buffer, { url } = { url: false }) {
-  const result = btoa(String.fromCharCode.apply(null, new Uint8Array(buffer)));
+  const bytes = new Uint8Array(buffer);
+  const chunkSize = 0x8000;
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+  }
+  const result = btoa(binary);
   return url ? base64ToBase64Url(result) : result;
 }
 

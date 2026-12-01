@@ -21,9 +21,9 @@
   import SortListIcon from '$lib/components/materialIcons/SortListIcon.svelte';
   import { editAddress, getAddresses, getRelayAccountsWithActiveProfiles } from '$lib/modules/requests';
   import { replaceStateWithQuery } from '$lib/modules/utils';
-  import { isEnhancedProtection, session, cryptoTasks } from '$lib/stores/account';
+  import { session, cryptoTasks, sessionAccess } from '$lib/stores/account';
   import { MAX_LABEL_LENGTH, addresses as addressesStore, selectedAddress } from '$lib/stores/mail';
-  import { navBackButton } from '$lib/stores/nav';
+  import { headerButton, navBackButton } from '$lib/stores/nav';
   import { activeAccountsById, fwdToFilters } from '$lib/stores/relay';
   import { onDestroy, onMount } from 'svelte';
   import MailAddress from './MailAddress.svelte';
@@ -31,7 +31,8 @@
   import { get } from 'svelte/store';
   import { encryptAddressData } from '$lib/modules/mrelayUtil';
 
-  const MAX_BASIC_PROTECTION_ADDRESSES = 20;
+  $: accountResources = $sessionAccess?.products?.core?.resources;
+  $: remainingAddresses = !fetchingAddresses && addressesCount !== undefined && oidcAddressesCount !== undefined && typeof accountResources?.max_relay_addrs === 'number' ? Math.max(accountResources.max_relay_addrs - (addressesCount - oidcAddressesCount), 0) : undefined;
 
   const SORT_BY = {
     date: 'Newest first',
@@ -80,9 +81,6 @@
 
     if (queryTitle || queryUrl) toggleShowNewAddress();
   }
-
-  $: addressLimitReached =
-    !$isEnhancedProtection && !fetchingAddresses && addressesCount !== undefined && oidcAddressesCount !== undefined && addressesCount - oidcAddressesCount >= MAX_BASIC_PROTECTION_ADDRESSES;
 
   $: if ($session?.e2ee && $cryptoTasks) {
     Promise.all(
@@ -314,6 +312,7 @@
   }
 
   onMount(async () => {
+    headerButton.set({ url: '/mail-relay/settings', name: 'Relay' });
     await Promise.all([fetchAddresses(), fetchAccountsWithProfiles()]);
   });
 
@@ -321,6 +320,7 @@
     unsubscribeAddressStore();
     reset();
     updateNavButton(false);
+    headerButton.set(null);
   });
 </script>
 
@@ -415,7 +415,7 @@
           <Button on:click={() => (searchModalOpened = true)} height="35px" width="100%" margin="0" blendin border rounded><SearchIcon /></Button>
         {/if}
         <Button
-          on:click={() => (addressLimitReached ? goto('/account', { replaceState: true }) : toggleShowNewAddress())}
+          on:click={() => (remainingAddresses === 0 ? goto('/account', { replaceState: true }) : toggleShowNewAddress())}
           disabled={showNewAddress || fetchingAddresses}
           height="35px"
           width="100%"
@@ -429,10 +429,10 @@
           {:else}
             <GridContainer height="100%" padding="0.2rem 0.3rem" align_items="center" template_columns="1fr auto 1fr" color="inherit">
               <div />
-              <span class="oneline">{addressLimitReached ? 'Get More Aliases' : 'New Alias'}</span>
+              <span class="oneline">{remainingAddresses === 0 ? 'Get More Aliases' : 'New Alias'}</span>
               <FlexContainer height="100%" align_items="flex-end" justify_content="flex-end" color="inherit">
-                {#if !fetchingAddresses && !$isEnhancedProtection && addressesCount !== undefined && oidcAddressesCount !== undefined && addressesCount - oidcAddressesCount >= MAX_BASIC_PROTECTION_ADDRESSES}
-                  <span class="xs">{Math.max(MAX_BASIC_PROTECTION_ADDRESSES - (addressesCount - oidcAddressesCount), 0)} remaining</span>
+                {#if typeof remainingAddresses === 'number'}
+                  <span class="xs">{remainingAddresses} remaining</span>
                 {/if}
               </FlexContainer>
             </GridContainer>
@@ -442,9 +442,9 @@
       <FlexContainer align_items="center" justify_content="space-between" width="auto" margin="0 0.5rem 0.25rem 0.5rem" gap="0.5rem">
         <!-- Filter options -->
         <FlexContainer width="auto" bgColor="var(--border-color)" border rounded nooverflow gap="1px" padding="0px auto">
-          <Button on:click={() => handleFilterChanged('all')} padding="0.15rem 0.3rem" height="18px" selected={filter === 'all'} disabled={fetchingAddresses}><small>All</small></Button>
-          <Button on:click={() => handleFilterChanged('active')} padding="0.15rem 0.3rem" height="18px" selected={filter === 'active'} disabled={fetchingAddresses}><small>Active</small></Button>
-          <Button on:click={() => handleFilterChanged('inactive')} padding="0.15rem 0.3rem" height="18px" selected={filter === 'inactive'} disabled={fetchingAddresses}><small>Inactive</small></Button>
+          <Button on:click={() => handleFilterChanged('all')} padding="0.15rem 0.3rem" height="auto" selected={filter === 'all'} disabled={fetchingAddresses}><small>All</small></Button>
+          <Button on:click={() => handleFilterChanged('active')} padding="0.15rem 0.3rem" height="auto" selected={filter === 'active'} disabled={fetchingAddresses}><small>Active</small></Button>
+          <Button on:click={() => handleFilterChanged('inactive')} padding="0.15rem 0.3rem" height="auto" selected={filter === 'inactive'} disabled={fetchingAddresses}><small>Inactive</small></Button>
         </FlexContainer>
         <!-- Sort options (mobile) -->
         <Button on:click={() => (sortModalOpened = true)} margin="0px" padding="0.15rem 0.3rem" height="26px" disabled={fetchingAddresses} mobile border rounded

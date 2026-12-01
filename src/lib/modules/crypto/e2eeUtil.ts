@@ -166,7 +166,6 @@ export async function updateE2EESetupWithPasskey(user_id: string, password: stri
 export async function addE2EEKeyWithPasskey(user_id: string, password: string, pwd_mkey: MasterKey, enabled_passkeys: Passkey[], passkeyId: string) {
   // lookup master key or unwrap it using existing password
   const masterKey = await unwrapMasterKeyWithPassword(pwd_mkey, password);
-
   const { salt, wrappingKey, credential } = await requestAndDerivePassKeyWrappingKey(enabled_passkeys, passkeyId);
   if (!wrappingKey) throw new CustomError({ message: 'Configuration failed.' });
 
@@ -238,7 +237,6 @@ export async function requestAndDerivePassKeyWrappingKey(enabled_passkeys?: Pass
 
   const assertionOptions = res.data.assertion_opts;
   assertionOptions.challenge = base64ToBuffer(assertionOptions.challenge);
-
   assertionOptions.allowCredentials = assertionOptions.allowCredentials.map((item) => ({
     ...item,
     id: base64ToBuffer(item.id)

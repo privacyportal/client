@@ -24,7 +24,7 @@
     loading = true;
     try {
       await deleteOAuthApplication({ id });
-      goto(`/settings/developers`);
+      goto(`/sso/applications`);
     } catch (err) {
       console.error(err);
       displayError(err);

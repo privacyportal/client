@@ -14,8 +14,10 @@
   export let border = undefined;
   export let rounded = undefined;
   export let nooverflow = undefined;
+  export let autooverflow = undefined;
   export let zeroFlexShrink = undefined;
   export let relative = undefined;
+  export let rtl = undefined;
   export let globalClass = [];
 </script>
 
@@ -39,8 +41,10 @@
   class:border
   class:rounded
   class:nooverflow
+  class:autooverflow
   class:zero-flex-shrink={zeroFlexShrink}
   class:relative
+  class:rtl
 >
   <slot />
 </div>
@@ -74,12 +78,20 @@
     overflow-x: hidden;
   }
 
+  .autooverflow {
+    overflow: auto !important;
+  }
+
   .zero-flex-shrink {
     flex-shrink: 0;
   }
 
   .relative {
     position: relative;
+  }
+
+  .rtl {
+    direction: rtl;
   }
 
   @media screen and (max-width: 979px) {

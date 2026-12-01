@@ -3,7 +3,7 @@
   import Header from '$lib/components/common/Header.svelte';
   import Login from '$lib/components/common/Login.svelte';
   import Snackbar from '$lib/components/common/Snackbar.svelte';
-  import { isDarkBrowserColorScheme, isDarkMode, loadSession, isSignedInUnlocked, isSignedInBasic, session, loadMasterKey } from '$lib/stores/account';
+  import { isDarkBrowserColorScheme, isDarkMode, loadSession, isSignedInUnlocked, isSignedInBasic, session, loadMasterKey, loadSessionAccess } from '$lib/stores/account';
   import { navConfig } from '$lib/stores/nav';
   import { onDestroy, onMount } from 'svelte';
 
@@ -11,7 +11,10 @@
     isDarkBrowserColorScheme.set(window.matchMedia('(prefers-color-scheme: dark)').matches);
   }
 
-  const unsubscribeSession = session.subscribe(loadMasterKey);
+  const unsubscribeSession = session.subscribe(($session) => Promise.allSettled([
+    loadSessionAccess($session),
+    loadMasterKey($session)
+  ]));
 
   onMount(() => {
     detectBrowserColorScheme();

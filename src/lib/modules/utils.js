@@ -209,3 +209,7 @@ export async function retryOnFailure(action, maxRetryCount) {
 export function slugify(str = '') {
   return str.toLowerCase().replace(/ /g, '-').replace(/\./g, '');
 }
+
+export function isString(input) {
+  return typeof input === 'string' || input instanceof String;
+}

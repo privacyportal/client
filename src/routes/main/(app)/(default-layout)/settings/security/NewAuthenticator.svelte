@@ -121,7 +121,7 @@
     <p class="sm-v-margin">To register a security key, plug or connect your key to this device then click on "Register Passkey".</p>
     <Form on:submit={registerDevice} width="100%">
       <FlexContainer column gap="0.5rem">
-        <Input type="text" placeholder="Label" maxlength="50" bind:value={label} />
+        <Input type="text" placeholder="Label" autocomplete="auto" maxlength="50" bind:value={label} />
         <Button type="submit" primary rounded disabled={loading || !credentialCreationOptions}>Register Passkey</Button>
       </FlexContainer>
     </Form>

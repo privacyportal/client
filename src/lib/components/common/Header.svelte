@@ -12,8 +12,10 @@
 </script>
 
 <script>
+  import { page } from '$app/stores';
   import CloseIcon from '$lib/components/materialIcons/CloseIcon.svelte';
   import ShareIcon from '$lib/components/materialIcons/ShareIcon.svelte';
+  import GridContainer from '$lib/components/common/GridContainer.svelte';
   import Button from '$lib/components/common/Button.svelte';
   import Dropdown from '$lib/components/common/Dropdown.svelte';
   import FlexContainer from '$lib/components/common/FlexContainer.svelte';
@@ -26,11 +28,13 @@
   import PersonIcon from '$lib/components/materialIcons/PersonIcon.svelte';
   import { LANDING_CLIENT_URL } from '$lib/modules/constants';
   import { gotoExt, gotoPage } from '$lib/modules/routingUtils';
-  import { endSession, isDarkMode, isEnhancedProtection, isSignedInBasic, isSignedInUnlocked, session } from '$lib/stores/account';
-  import { navBackButton, navConfig } from '$lib/stores/nav';
+  import { endSession, isDarkMode, isSignedInBasic, isSignedInUnlocked, session, sessionPlans } from '$lib/stores/account';
+  import { headerButton, homeButton, navBackButton, navConfig } from '$lib/stores/nav';
   import { getContext, setContext } from 'svelte';
-  import PrintIcon from '../materialIcons/PrintIcon.svelte';
   import NavDrawer from '$lib/components/common/NavDrawer.svelte';
+  import PrintIcon from '$lib/components/materialIcons/PrintIcon.svelte';
+  import SettingsIcon from '$lib/components/materialIcons/SettingsIcon.svelte';
+  import AddFilledIcon from '$lib/components/materialIcons/AddFilledIcon.svelte';
 
   let accountModalOpened;
   let appsModalOpened;
@@ -39,6 +43,14 @@
   let isOffline = false;
   let canInstallApp = false;
   let deferredInstallPrompt;
+
+  $: homeBtn = $homeButton || '/';
+
+  const PAGES = [
+    { url: '/mail-relay', icon: 'MailIcon', label: 'Mail Relay', product: 'core' },
+    { url: '/file-sharing/sender', icon: 'LinkIcon', label: 'PDF Sharing' },
+    { url: '/sso/authorized-apps', icon: 'PassKeyIcon', label: 'Privacy Portal SSO', product: 'sso' },
+  ];
 
   setContext('nav-button-actions', {
     handleNavButtonAction: () => {
@@ -93,48 +105,48 @@
     <h5 class="no-margin oneline">{emailLocalPart}</h5>
     <p class="no-margin oneline">{$session?.email}</p>
     <div>
-      {#if $isEnhancedProtection}
-        <Tag backgroundColor="var(--positive-color)">Enhanced Protection</Tag>
-      {:else}
-        <Tag backgroundColor="var(--warning-color)">Basic Protection</Tag>
-      {/if}
+      <Tag backgroundColor={$sessionPlans?.core?.color || 'var(--primary-color)'}>{$sessionPlans?.core?.plan_dn || 'Basic Protection'}</Tag>
     </div>
     <hr class="divider" />
     <FlexContainer column gap="0.5rem">
       {#if $isSignedInBasic}
         <FlexContainer column rounded overflowhidden gap="1px">
           {#if $isSignedInUnlocked}
-            <Button on:click={gotoPage('/account')} basic>Account</Button>
-            <Button on:click={gotoPage('/settings/security')} basic>Security</Button>
+            <Button on:click={gotoPage('/account', { replaceState: false })} basic>Account</Button>
+            <Button on:click={gotoPage('/settings/security', { replaceState: false })} basic>Security</Button>
+            <Button on:click={gotoPage('/billing/core', { replaceState: false })} basic>Billing</Button>
           {/if}
-          <Button on:click={gotoPage('/support')} basic>Get Help</Button>
+          <Button on:click={gotoPage('/support', { replaceState: false })} basic>Get Help</Button>
         </FlexContainer>
       {/if}
       <Button on:click={closeOnExit(endSession)} primary rounded>Sign Out</Button>
     </FlexContainer>
   </Modal>
   <Modal bind:open={appsModalOpened} minWidth="250px">
-    <FlexContainer column gap="1.5rem">
-      <FlexContainer column gap="0.5rem">
-        <h5 class="no-margin">Mail Relay</h5>
-        <FlexContainer column rounded overflowhidden gap="1px">
-          <Button on:click={gotoPage('/mail-relay')} basic>Privacy Aliases</Button>
-          <Button on:click={gotoPage('/mail-relay/settings')} basic>Relay Settings</Button>
-        </FlexContainer>
-      </FlexContainer>
-      <FlexContainer column gap="0.5rem">
-        <h5 class="no-margin">File Sharing</h5>
-        <FlexContainer column rounded overflowhidden gap="1px">
-          <Button on:click={gotoPage('/file-sharing/sender')} basic>Share PDF</Button>
-        </FlexContainer>
-      </FlexContainer>
-      <FlexContainer column gap="0.5rem">
-        <h5 class="no-margin">Sign In with Privacy Portal</h5>
-        <FlexContainer column rounded overflowhidden gap="1px">
-          <Button on:click={gotoPage('/settings/applications')} basic>Authorized Apps</Button>
-          <Button on:click={gotoPage('/settings/developers')} basic>Developer Settings</Button>
-        </FlexContainer>
-      </FlexContainer>
+    <FlexContainer column gap="0.5rem">
+      <h5 class="no-margin">Go To</h5>
+      <GridContainer template_columns="120px 120px" align_items="stretch" justify_items="stretch" gap="0.7rem">
+        {#each PAGES as { url, icon, label, product }}
+          {@const planConfig = product ? $sessionPlans?.[product] : undefined}
+          <Button width="100%" height="120px" on:click={gotoPage(url, { replaceState: false })} border={$page.url.pathname === url} basic rounded>
+            <FlexContainer column align_items="center" justify_content="center" padding="0.5rem" gap="0.5rem" relative>
+              {#await import(`../materialIcons/${icon}.svelte`)}
+                <AppsIcon dimension="30px" opacity='0' />
+              {:then Icon}
+                <Icon.default dimension="30px" />
+              {:catch}
+                <AppsIcon dimension="30px" opacity='0' />
+              {/await}
+              <span class="xs"><strong>{label}</strong></span>
+              {#if planConfig?.plan && !planConfig?.default}
+                <div class="plan-indicator">
+                  <AddFilledIcon dimension="15px" color={planConfig?.color} />
+                </div>
+              {/if}
+            </FlexContainer>
+          </Button>
+        {/each}
+      </GridContainer>
     </FlexContainer>
   </Modal>
   <Modal bind:open={installInstructionsModalOpened} minWidth="250px">
@@ -165,34 +177,32 @@
             <h5 class="no-margin">General Settings</h5>
             <FlexContainer column rounded border overflowhidden zeroFlexShrink gap="2px">
               {#if $isSignedInUnlocked}
-                <Button on:click={closeOnExit(gotoPage('/account'))} flexgrow ascolumn align_items="flex-start">Account</Button>
-                <Button on:click={closeOnExit(gotoPage('/settings/security'))} flexgrow ascolumn align_items="flex-start">Security</Button>
+                <Button on:click={closeOnExit(gotoPage('/account', { replaceState: false }))} flexgrow ascolumn align_items="flex-start">Account</Button>
+                <Button on:click={closeOnExit(gotoPage('/settings/security', { replaceState: false }))} flexgrow ascolumn align_items="flex-start">Security</Button>
+                <Button on:click={closeOnExit(gotoPage('/billing/core', { replaceState: false }))} flexgrow ascolumn align_items="flex-start">Billing</Button>
               {/if}
-              <Button on:click={closeOnExit(gotoPage('/support'))} flexgrow ascolumn align_items="flex-start">Get Help</Button>
+              <Button on:click={closeOnExit(gotoPage('/support', { replaceState: false }))} flexgrow ascolumn align_items="flex-start">Get Help</Button>
             </FlexContainer>
           </FlexContainer>
 
           {#if $isSignedInUnlocked}
             <FlexContainer column gap="0.5rem" padding="0 0 0 0rem">
-              <h5 class="no-margin">Mail Relay</h5>
+              <h5 class="no-margin">Go To</h5>
               <FlexContainer column rounded border overflowhidden zeroFlexShrink gap="2px">
-                <Button on:click={closeOnExit(gotoPage('/mail-relay'))} flexgrow ascolumn align_items="flex-start">Privacy Aliases</Button>
-                <Button on:click={closeOnExit(gotoPage('/mail-relay/settings'))} flexgrow ascolumn align_items="flex-start">Relay Settings</Button>
-              </FlexContainer>
-            </FlexContainer>
-
-            <FlexContainer column gap="0.5rem" padding="0 0 0 0rem">
-              <h5 class="no-margin">File Sharing</h5>
-              <FlexContainer column rounded border overflowhidden zeroFlexShrink gap="2px">
-                <Button on:click={closeOnExit(gotoPage('/file-sharing/sender'))} flexgrow ascolumn align_items="flex-start">Share PDF</Button>
-              </FlexContainer>
-            </FlexContainer>
-
-            <FlexContainer column gap="0.5rem" padding="0 0 0 0rem">
-              <h5 class="no-margin">Sign In with Privacy Portal</h5>
-              <FlexContainer column rounded border overflowhidden zeroFlexShrink gap="2px">
-                <Button on:click={closeOnExit(gotoPage('/settings/applications'))} flexgrow ascolumn align_items="flex-start">Authorized Apps</Button>
-                <Button on:click={closeOnExit(gotoPage('/settings/developers'))} flexgrow ascolumn align_items="flex-start">Developer Settings</Button>
+                {#each PAGES as { url, icon, label }}
+                  <Button on:click={closeOnExit(gotoPage(url, { replaceState: false }))} flexgrow ascolumn align_items="flex-start">
+                    <FlexContainer align_items="center" gap="0.5rem">
+                      {#await import(`../materialIcons/${icon}.svelte`)}
+                        <AppsIcon dimension="23px" opacity='0' />
+                      {:then Icon}
+                        <Icon.default dimension="23px" />
+                      {:catch}
+                        <AppsIcon dimension="23px" opacity='0' />
+                      {/await}
+                      <span>{label}</span>
+                    </FlexContainer>
+                  </Button>
+                {/each}
               </FlexContainer>
             </FlexContainer>
           {/if}
@@ -237,8 +247,8 @@
           </Button>
         {/if}
       </div>
-      <a class="nav-section" href="/" rel="home">
-        <Logo dimension="34" color={isOffline ? 'var(--disabled-color)' : $navConfig.logoColor} opacity={'1'} />
+      <a class="nav-section" href={homeBtn} rel="home">
+        <Logo on:click={gotoPage(homeBtn)} dimension="34" color={isOffline ? 'var(--disabled-color)' : $navConfig.logoColor} opacity={'1'} />
         <span class="brand-name no-wrap no-mobile">Privacy Portal</span>
       </a>
       <div class="nav-section">
@@ -299,6 +309,14 @@
                 </FlexContainer>
               </Button>
             {/if}
+            {#if $headerButton?.url}
+              <Button on:click={gotoPage($headerButton.url, { replaceState: false })} height="28px" margin="0px" padding="1px" border rounded mobile>
+                <FlexContainer align_items="center" gap="0.2rem">
+                  <SettingsIcon dimension="22px" />
+                  <!-- <span class="xs no-mobile"><strong>Settings</strong></span> -->
+                </FlexContainer>
+              </Button>
+            {/if}
             {#if $isSignedInUnlocked}
               <Button on:click={() => (appsModalOpened = true)} height="28px" margin="0px" padding="0" border rounded mobile>
                 <AppsIcon dimension="24px" />
@@ -316,29 +334,39 @@
               </Button>
             {/if}
             {#if $isSignedInUnlocked}
-              <Dropdown height="34px" noMobile>
+              {#if $headerButton?.url}
+                <Button on:click={gotoPage($headerButton.url, { replaceState: false })} height="34px" margin="0px" padding="0px 0.3rem" border rounded noMobile>
+                  <FlexContainer align_items="center" gap="0.2rem">
+                    <SettingsIcon dimension="24px" />
+                    <span class="xs"><strong>{$headerButton.name || ''}<br/>Settings</strong></span>
+                  </FlexContainer>
+                </Button>
+              {/if}
+              <Dropdown height="34px" width="calc(240px + 2.4rem)" noMobile>
                 <AppsIcon dimension="24px" slot="title" />
-                <FlexContainer column gap="1.5rem">
-                  <FlexContainer column gap="0.5rem">
-                    <h4 class="no-margin">Mail Relay</h4>
-                    <FlexContainer column rounded overflowhidden gap="1px">
-                      <Button on:click={gotoPage('/mail-relay')} basic>Privacy Aliases</Button>
-                      <Button on:click={gotoPage('/mail-relay/settings')} basic>Relay Settings</Button>
-                    </FlexContainer>
-                  </FlexContainer>
-                  <FlexContainer column gap="0.5rem">
-                    <h4 class="no-margin">File Sharing</h4>
-                    <FlexContainer column rounded overflowhidden gap="1px">
-                      <Button on:click={gotoPage('/file-sharing/sender')} basic>Share PDF</Button>
-                    </FlexContainer>
-                  </FlexContainer>
-                  <FlexContainer column gap="0.5rem">
-                    <h4 class="no-margin">Sign In with Privacy Portal</h4>
-                    <FlexContainer column rounded overflowhidden gap="1px">
-                      <Button on:click={gotoPage('/settings/applications')} basic>Authorized Apps</Button>
-                      <Button on:click={gotoPage('/settings/developers')} basic>Developer Settings</Button>
-                    </FlexContainer>
-                  </FlexContainer>
+                <FlexContainer column gap="0.5rem">
+                  <GridContainer template_columns="120px 120px" align_items="stretch" justify_items="stretch" gap="0.7rem">
+                    {#each PAGES as { url, icon, label, product }}
+                      {@const planConfig = product ? $sessionPlans?.[product] : undefined}
+                      <Button width="100%" height="120px" on:click={gotoPage(url, { replaceState: false })} border={$page.url.pathname === url} basic rounded>
+                        <FlexContainer column align_items="center" justify_content="center" padding="0.5rem" gap="0.5rem" relative>
+                          {#await import(`../materialIcons/${icon}.svelte`)}
+                            <AppsIcon dimension="30px" opacity='0' />
+                          {:then Icon}
+                            <Icon.default dimension="30px" />
+                          {:catch}
+                            <AppsIcon dimension="30px" opacity='0' />
+                          {/await}
+                          <span class="xs"><strong>{label}</strong></span>
+                          {#if planConfig?.plan && !planConfig?.default}
+                            <div class="plan-indicator">
+                              <AddFilledIcon dimension="15px" color={planConfig?.color} />
+                            </div>
+                          {/if}
+                        </FlexContainer>
+                      </Button>
+                    {/each}
+                  </GridContainer>
                 </FlexContainer>
               </Dropdown>
             {/if}
@@ -347,21 +375,18 @@
               <h5 class="no-margin oneline">{emailLocalPart}</h5>
               <p class="no-margin oneline">{$session?.email}</p>
               <div>
-                {#if $isEnhancedProtection}
-                  <Tag backgroundColor="var(--positive-color)">Enhanced Protection</Tag>
-                {:else}
-                  <Tag backgroundColor="var(--warning-color)">Basic Protection</Tag>
-                {/if}
+                <Tag margin="0.3rem 0 0 0" backgroundColor={$sessionPlans?.core?.color || 'var(--primary-color)'}>{$sessionPlans?.core?.plan_dn || 'Basic Protection'}</Tag>
               </div>
               <hr class="divider" />
               <FlexContainer column gap="0.5rem">
                 {#if $isSignedInBasic}
                   <FlexContainer column rounded overflowhidden gap="1px">
                     {#if $isSignedInUnlocked}
-                      <Button on:click={gotoPage('/account')} basic>Account</Button>
-                      <Button on:click={gotoPage('/settings/security')} basic>Security</Button>
+                      <Button on:click={gotoPage('/account', { replaceState: false })} basic>Account</Button>
+                      <Button on:click={gotoPage('/settings/security', { replaceState: false })} basic>Security</Button>
+                      <Button on:click={gotoPage('/billing/core', { replaceState: false })} basic>Billing</Button>
                     {/if}
-                    <Button on:click={gotoPage('/support')} basic>Get Help</Button>
+                    <Button on:click={gotoPage('/support', { replaceState: false })} basic>Get Help</Button>
                   </FlexContainer>
                 {/if}
                 <Button on:click={endSession} primary rounded>Sign Out</Button>
@@ -448,6 +473,12 @@
   ol {
     font-size: small;
     line-height: 200%;
+  }
+
+  .plan-indicator {
+    position: absolute;
+    top: 0.2rem;
+    right: 1.7rem;
   }
 
   @media screen and (max-width: 979px) {

@@ -6,9 +6,10 @@
   export let margin = '0px';
   export let padding = '0.1rem 0.5rem';
   export let small = undefined;
+  export let oneline = undefined;
 </script>
 
-<span style:--margin={margin} style:--padding={padding} style:--color={color} style:--bg-color={backgroundColor} style:--gap={gap} class:icon class="unselectable" class:small>
+<span style:--margin={margin} style:--padding={padding} style:--color={color} style:--bg-color={backgroundColor} style:--gap={gap} class:icon class="unselectable" class:oneline class:small>
   <slot />
 </span>
 

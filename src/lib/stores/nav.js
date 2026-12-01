@@ -55,3 +55,5 @@ export const navConfig = derived(page, ($page) => {
 
 // mobile back button
 export const navBackButton = writable(null);
+export const headerButton = writable(null);
+export const homeButton = writable(null);

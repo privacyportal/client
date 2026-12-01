@@ -106,7 +106,7 @@
       <FlexContainer column gap="1.5rem">
         <Form on:submit={registerDevice}>
           <FlexContainer column gap="0.5rem">
-            <Input type="text" name="label" placeholder="Label" bind:value={label} disabled={submitting} />
+            <Input type="text" name="label" placeholder="Label" autocomplete="auto" bind:value={label} disabled={submitting} />
             <Button type="submit" disabled={submitting} rounded border={$isDarkMode}>Register Device</Button>
           </FlexContainer>
         </Form>

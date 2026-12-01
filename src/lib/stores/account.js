@@ -1,15 +1,15 @@
 import { goto } from '$app/navigation';
 import { bufferToBase64, parseJwtBody } from '$lib/modules/auth';
-import { AT_HEADER, ORIGIN_DOMAIN, STORAGE_E2EE_MKEY } from '$lib/modules/constants';
+import { AT_HEADER, ORIGIN_DOMAIN, STORAGE_E2EE_MKEY, STORAGE_SA } from '$lib/modules/constants';
 import CryptoTasks from '$lib/modules/crypto/CryptoTasks';
 import { unwrapMasterKeyWithPassword, wrapMasterKeyWithPassword } from '$lib/modules/crypto/e2eeUtil';
 import { getE2EEKeys, refreshSession } from '$lib/modules/requests';
 import { clear as storageClear, read as storageRead, write as storageWrite } from '$lib/modules/storage';
 import { deriveEncryptionWrappingKey, generateRandomBuffer } from '@privacyportal/client-e2ee';
 import { derived, get, writable } from 'svelte/store';
-import { minuteTimer } from './timers';
 
 export const session = writable(undefined);
+export const sessionAccess = writable(undefined);
 export const cryptoTasks = writable(undefined);
 export const loadingE2EEMasterKey = writable(false);
 export const e2eeMasterKey = writable(undefined);
@@ -18,11 +18,15 @@ export const e2eeServiceKeys = writable(undefined);
 export const isSignedInBasic = derived(session, ($session) => $session?.email && $session?.email_verified !== false);
 export const isSignedInUnlocked = derived([session, e2eeMasterKey], ([$session, $e2eeMasterKey]) => $session?.email && $session?.email_verified !== false && (!$session?.e2ee || $e2eeMasterKey));
 
-export const isEnhancedProtection = derived(
-  [session, minuteTimer],
-  ([$session, $minuteTimer]) => $session?.access?.beta === true || ($session?.access?.beta || $session?.access?.ep || 0) >= $minuteTimer
-);
-export const isBetaEnhancedProtection = derived([session, minuteTimer], ([$session, $minuteTimer]) => $session?.access?.beta === true || ($session?.access?.beta || 0) >= $minuteTimer);
+export const sessionPlans = derived(sessionAccess, ($sessionAccess) => {
+  return Object.fromEntries(
+    Object.entries($sessionAccess?.products ?? {}).map(([product, planObj]) => {
+      if (planObj.default) return [product, { ...planObj, color: 'var(--primary-color)' }];
+      if (planObj.plan === 'beta' || planObj.plan === 'trial') return [product, { ...planObj, color: 'var(--beta-color)' }];
+      return [product, { ...planObj, color: 'var(--positive-color)' }];
+    })
+  );
+});
 
 export const MONTHLY_PRICE = 300;
 
@@ -33,6 +37,7 @@ export function endSession(redirect = true) {
   storageClear();
   clearE2EEData();
   session.set(null);
+  sessionAccess.set(null);
   if (redirect) goto('/');
 }
 
@@ -44,7 +49,7 @@ export async function loadSession() {
       session.set(sessionInfo);
     } else {
       // refresh session
-      await refreshSession();
+      await loadSessionAccess();
       // reload token
       const newToken = storageRead(AT_HEADER);
       if (token === newToken) {
@@ -55,6 +60,20 @@ export async function loadSession() {
     }
   } else {
     session.set(null);
+    sessionAccess.set(null);
+  }
+}
+
+export async function loadSessionAccess($session) {
+  if (!$session || $session?.access !== get(sessionAccess)?.hash) {
+    const storedSessionAccess = storageRead(STORAGE_SA);
+    if (!$session || $session?.access !== storedSessionAccess?.hash) {
+      const { data: access } = await refreshSession();
+      storageWrite(STORAGE_SA, access);
+      sessionAccess.set(access);
+    } else {
+      sessionAccess.set(storedSessionAccess);
+    }
   }
 }
 

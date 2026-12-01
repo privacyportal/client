@@ -3,7 +3,7 @@ import { showSnackbar } from '$lib/stores/snackbar';
 export const DEFAULT_ERROR_MESSAGE = 'Unexpected Error. Please try again later.';
 
 export class CustomError extends Error {
-  constructor({ message, status, body }) {
+  constructor({ message, status=undefined, body=undefined }) {
     super(message);
     if (status) Object.defineProperty(this, 'status', { value: status });
     if (body) Object.defineProperty(this, 'body', { value: body });

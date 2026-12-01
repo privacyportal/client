@@ -170,7 +170,7 @@
   <Section padding="0px 1rem" height="calc(100vh - 50px)" color="var(--text-color)" gap="3rem" textCentered relative>
     <FlexContainer width="auto" column align_items="center" justify_content="center" gap="0.5rem">
       <Logo dimension="8rem" color={error ? 'var(--disabled-color)' : 'var(--primary-color)'} opacity="1" />
-      <h4 class="no-margin">File Sharing</h4>
+      <h4 class="no-margin">PDF Sharing</h4>
     </FlexContainer>
     <FlexContainer width="auto" column align_items="center" justify_content="space-between">
       <FlexContainer column align_items="center" justify_content="center" gap="3rem" width="auto">

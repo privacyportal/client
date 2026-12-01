@@ -1,6 +1,6 @@
 import { goto } from '$app/navigation';
 import { clear as storageClear, read as storageRead, storeKeyFromObject } from '$lib/modules/storage';
-import { clearE2EEData, session } from '$lib/stores/account';
+import { clearE2EEData, session, sessionAccess } from '$lib/stores/account';
 import { showSnackbar } from '$lib/stores/snackbar';
 import FileSaver from 'file-saver';
 import { base64ToBuffer, bufferToBase64, parseJwtBody } from './auth';
@@ -59,7 +59,7 @@ export default async function sendRequest(params, options = { displayError: true
   if (!res.ok) {
     let errorMessage = { message: DEFAULT_ERROR_MESSAGE };
     if (res.status === 401) {
-      const { data, message, status } = await res.json().catch((_) => {});
+      const { data, message, status } = await res.json().catch(() => {});
       if (data?.assertion_opts) {
         const assertionOptions = data.assertion_opts;
         assertionOptions.challenge = base64ToBuffer(assertionOptions.challenge);
@@ -138,6 +138,7 @@ export default async function sendRequest(params, options = { displayError: true
     if (result.headers['x-pp-so']) {
       // server triggered sign out
       session.set(null);
+      sessionAccess.set(null);
       clearE2EEData();
       storageClear();
       goto('/');

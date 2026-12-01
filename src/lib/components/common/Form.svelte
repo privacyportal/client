@@ -1,5 +1,6 @@
 <script>
   export let element = undefined;
+  export let autocomplete = undefined;
   export let inherit = false;
   export let width = '100%';
 
@@ -12,7 +13,7 @@
   }
 </script>
 
-<form bind:this={element} on:submit|preventDefault on:changed={checkValidity} on:input={checkValidity} class:inherit style:--width={width}>
+<form bind:this={element} on:submit|preventDefault on:changed={checkValidity} on:input={checkValidity} class:inherit style:--width={width} {autocomplete}>
   <slot />
 </form>
 
