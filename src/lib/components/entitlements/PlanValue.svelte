@@ -43,7 +43,7 @@
 </script>
 
 <span class="value sm" class:off={!cell.on} class:bold>
-  <span class:strikethrough={Boolean(preview)} class:muted={Boolean(preview)}>
+  <span class="row" class:strikethrough={Boolean(preview)}>
     {#if mode === 'word' && !amount}<span class="sr-only">{label}: </span>{/if}
     {#if !amount || !cell.on}
       <span class="icon" aria-hidden="true">
@@ -64,7 +64,7 @@
 </span>
 
 {#if preview}
-  <span class="value sm beta" class:bold>
+  <span class="value sm beta row" class:bold>
     {#if !amount || !preview.on}
       <span class="icon" aria-hidden="true">
         {#if preview.on}
@@ -82,14 +82,18 @@
   .value {
     font-variant-numeric: tabular-nums;
   }
+  /* Icon and text centred on each other, whatever the font's line height. */
+  .row {
+    display: inline-flex;
+    align-items: center;
+  }
   .icon {
     display: inline-block;
     line-height: 0;
-    vertical-align: middle;
     margin-right: 0.3rem;
   }
   .off,
-  .muted {
+  .strikethrough {
     color: var(--disabled-color);
   }
   /* 600 reads as regular in the app font; bold matches <strong>. */

@@ -21,6 +21,16 @@
       product = $page.params.product;
     }
   }
+
+  /**
+   * A direct link from the marketing site: ?plan=pro&interval=year.
+   * Passed on as plain strings; Billing checks each one against the account's
+   * own plans and drops anything it does not recognise. Other params are ignored.
+   */
+  $: wanted = {
+    plan: $page.url.searchParams.get('plan'),
+    interval: $page.url.searchParams.get('interval'),
+  };
 </script>
 
 <FlexContainer column padding="1rem" align_items="flex-start" justify_content="flex-start" gap="1rem">
@@ -32,6 +42,6 @@
     bind:selected={selected}
   />
   {#if product}
-    <Billing product={product} />
+    <Billing {product} {wanted} />
   {/if}
 </FlexContainer>

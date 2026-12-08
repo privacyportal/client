@@ -80,7 +80,11 @@
   $: rows = gridRows(billing);
   $: groups = groupedRows(billing);
 
-  let selected = null;
+  /** The plan to open on, from a direct link, already checked by linkSelection.
+   *  Anything this account cannot see falls through to the usual default below. */
+  export let initialPlan = null;
+
+  let selected = initialPlan;
   // Open on the right plan, and recover if a reload took the selected one away.
   $: if (!grid.cards.some((c) => c.plan === selected)) {
     selected = defaultSelection(grid, mine, isPaying);

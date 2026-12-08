@@ -133,6 +133,39 @@ export function defaultSelection(grid, mine, isPaying) {
   return nextUp?.plan ?? (shown(mine) ? mine : (grid.cards[0]?.plan ?? null));
 }
 
+/**
+ * A direct link's choice (?plan=pro&interval=year), checked
+ * against what this account can actually see. Returns { plan, interval }, with
+ * null for anything dropped.
+ *
+ * Every value is untrusted: it comes from a URL anyone can write. Each one is
+ * kept only when it names something real here, and otherwise dropped on its
+ * own, so an old, mistyped or hostile link opens the page as usual instead of
+ * failing. The values are compared, never used as keys, sent anywhere or shown.
+ * A link only preselects: starting a trial or paying always takes a click.
+ *
+ *   plan      a plan shown in the picker; beta and trial are not plans
+ *   interval  'month' or 'year', when the plan (or, with no plan, any paid
+ *             plan) is sold on it
+ *
+ * No ?preview=: the picker already opens on the plan an offered trial or beta
+ * is for, with its button first. Links that still carry one work as before.
+ */
+export function linkSelection(catalog, wanted = {}) {
+  const grid = planGrid(catalog);
+  const asText = (v) => (typeof v === 'string' ? v : null);
+  const plan = asText(wanted?.plan);
+  const interval = asText(wanted?.interval);
+  const card = grid.cards.find((c) => c.plan === plan) ?? null;
+
+  const sold = (c) => (c.intervals ?? []).includes(interval);
+  const okInterval =
+    (interval === 'month' || interval === 'year') &&
+    (card ? sold(card) : grid.cards.some((c) => c.kind === 'paid' && sold(c)));
+
+  return { plan: card?.plan ?? null, interval: okInterval ? interval : null };
+}
+
 /** Unlimited beats any amount, any amount beats none. Zero counts as none. */
 const rank = (v) => (v === true ? Infinity : typeof v === 'number' && v > 0 ? v : -Infinity);
 

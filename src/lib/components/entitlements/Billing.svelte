@@ -14,18 +14,36 @@
 
   import { getBilling } from "$lib/modules/requests";
   import { displayError } from "$lib/modules/errors";
+  import { linkSelection } from "$lib/modules/billing/catalog";
 
   export let product;
+  /**
+   * A direct link's ?plan= and ?interval=, as raw strings from the
+   * URL. Checked by linkSelection against the loaded billing; whatever it does
+   * not recognise is ignored.
+   */
+  export let wanted = {};
+
   let billing;
   let interval;
+  let initialPlan = null;
   let giftCardModalOpened = false;
   let loading = true;
+
+  /**
+   * The link sets up the first view only. Every action reloads this component's
+   * data, and re-applying the link then would undo what the user has since
+   * picked. Switching product does not re-apply it either: it was for the
+   * product it named.
+   */
+  let linkUsed = false;
 
   $: product && fetchBilling(product);
 
   function reset() {
     billing = undefined;
     interval = undefined;
+    initialPlan = null;
     giftCardModalOpened = false;
   }
 
@@ -35,7 +53,10 @@
     try {
       const res = await getBilling({ product });
       billing = res.data;
-      interval = billing?.current?.interval === 'year' ? 'year' : 'month';
+      const link = linkUsed ? {} : linkSelection(billing, wanted);
+      linkUsed = true;
+      initialPlan = link.plan;
+      interval = link.interval ?? (billing?.current?.interval === 'year' ? 'year' : 'month');
     } catch (err) {
       displayError(err);
     } finally {
@@ -78,7 +99,7 @@
       {#if billing.pending}
         <PendingPayment pending={billing.pending} plans={billing.plans} />
       {/if}
-      <PlanPicker {billing} {fetchBilling} bind:interval />
+      <PlanPicker {billing} {fetchBilling} {initialPlan} bind:interval />
     </FlexContainer>
   </GridContainer>
 {/if}
