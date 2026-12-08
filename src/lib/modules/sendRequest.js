@@ -5,7 +5,7 @@ import { showSnackbar } from '$lib/stores/snackbar';
 import FileSaver from 'file-saver';
 import { base64ToBuffer, bufferToBase64, parseJwtBody } from './auth';
 import { AT_HEADER, ENDPOINT, RT_HEADER } from './constants';
-import { CustomError, DEFAULT_ERROR_MESSAGE } from './errors';
+import { displayError as displayErrorSnackbar, CustomError, DEFAULT_ERROR_MESSAGE, SESSION_TIMED_OUT_CODE } from './errors';
 
 export function formatCredentialHeaders(credential) {
   return {
@@ -97,8 +97,7 @@ export default async function sendRequest(params, options = { displayError: true
         session.set(null);
         clearE2EEData();
         storageClear();
-        errorMessage = { message: 'Session timed out.' };
-        goto('/');
+        errorMessage = { message: 'Session timed out.', body: { code: SESSION_TIMED_OUT_CODE } };
 
         if (fullError) {
           // return the error info
@@ -117,8 +116,9 @@ export default async function sendRequest(params, options = { displayError: true
       }
     }
 
-    if (displayError && !fullError) showSnackbar({ text: errorMessage.message, type: 'error' });
-    throw new CustomError(errorMessage);
+    const err = new CustomError(errorMessage);
+    if (displayError && !fullError) displayErrorSnackbar(err);
+    throw err;
   }
 
   if (downloadFile) {
