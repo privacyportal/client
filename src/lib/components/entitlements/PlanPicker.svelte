@@ -63,6 +63,25 @@
    *  else (no entitlement, a trial, a prepaid pack) starts a new one. */
   $: hasSubscription = current?.type === 'subscription' && Boolean(current.entitlement_id);
 
+  /**
+   * What is already set to happen at period end: a cancel, which lands on the
+   * default plan, or a move to a lower plan. A new plan change or cancel
+   * replaces it, so their buttons say so. `plan` is where it lands.
+   */
+  $: upcoming = upcomingChange(current);
+
+  function upcomingChange(current) {
+    const s = current?.scheduled_change;
+    const cancel = Boolean(current?.cancel_at_end || s?.type === 'cancel');
+    if (!cancel && s?.type !== 'downgrade') return null;
+    const to = billing.plans.find((p) => p.plan === s?.to_plan)?.display_name ?? s?.to_plan;
+    return {
+      plan: cancel ? billing.default_plan : s.to_plan,
+      at: s?.effective_at ?? current.period_end,
+      replaces: cancel ? 'Resumes your subscription' : `Replaces your move to ${to}`
+    };
+  }
+
   /** On a beta or trial right now. Leaving one is immediate, not end of period. */
   $: onPreview = current?.type === 'beta' || current?.type === 'trial' ? current.type : null;
 
@@ -157,7 +176,7 @@
   $: act = card
     ? prepaid
       ? prepayAction(card, current, months, coin, billing.pending)
-      : action(card, current, hasSubscription, onPreview, home)
+      : action(card, current, hasSubscription, onPreview, home, upcoming)
     : null;
   /** Whether the plan can be bought on the chosen interval. The server picks the
    *  provider, and `intervals` lists only what that provider sells. */
@@ -182,7 +201,7 @@
    * Inputs are passed in rather than closed over so the reactive dependency is
    * visible at the call site.
    */
-  function action(card, current, hasSubscription, onPreview, home) {
+  function action(card, current, hasSubscription, onPreview, home, upcoming) {
     const name = card.display_name;
     switch (card.action) {
       case 'current':
@@ -208,6 +227,8 @@
             label: card.kind === 'free' ? 'Your prepaid time runs until it ends' : 'Available once your prepaid time ends'
           };
         }
+        // Where a scheduled cancel lands: already on its way, nothing to do.
+        if (card.plan === upcoming?.plan) return { mode: 'none', label: `Starts ${day(upcoming.at)}` };
         if (card.kind === 'free') {
           const label =
             onPreview === 'beta'
@@ -215,7 +236,7 @@
               : onPreview === 'trial'
                 ? 'End the trial'
                 : `Cancel and return to ${name}`;
-          return { mode: 'cancel', label };
+          return { mode: 'cancel', label, hint: upcoming?.replaces };
         }
         if (onPreview && card.plan === home) {
           // The plan this beta or trial previews: subscribing ends the preview.
@@ -224,7 +245,8 @@
         if (hasSubscription) {
           return {
             mode: 'change',
-            label: card.action === 'upgrade' ? `Upgrade to ${name}` : `Downgrade to ${name}`
+            label: card.action === 'upgrade' ? `Upgrade to ${name}` : `Downgrade to ${name}`,
+            hint: upcoming?.replaces
           };
         }
         return {
@@ -238,7 +260,7 @@
   }
 
   /** The plan dropdown, in the shape `Select` takes. Labels follow the toggle. */
-  $: planOptions = grid.cards.map((c) => ({ text: optionLabel(c, mine, interval), value: c.plan }));
+  $: planOptions = grid.cards.map((c) => ({ text: optionLabel(c, mine, interval, upcoming), value: c.plan }));
 
   /**
    * The main action while Prepaid is selected. Prepaid and a subscription never
@@ -266,11 +288,12 @@
   const monthsText = (m) => (Number(m) === 1 ? '1 month' : `${m} months`);
 
   /** A plan's entry in the dropdown: its name and the one fact that sets it apart. */
-  function optionLabel(c, mine, interval) {
+  function optionLabel(c, mine, interval, upcoming) {
     const p = grid.previewFor[c.plan];
     let note;
     if (p?.current) note = p.kind === 'beta' ? 'on the beta' : 'on the trial';
     else if (c.plan === mine) note = 'your plan';
+    else if (c.plan === upcoming?.plan) note = `starts ${day(upcoming.at)}`;
     else if (p?.kind === 'beta' && c.kind === 'paid') note = 'free beta';
     else if (c.kind !== 'paid') note = 'free';
     else if (interval === 'prepaid') {
@@ -397,7 +420,7 @@
       case 'change':
         if (
           card.action === 'downgrade' &&
-          !confirm(`Move to ${card.display_name} at the end of your current period?`)
+          !confirm(`Move to ${card.display_name} at the end of your current period?${upcoming ? ` ${upcoming.replaces}.` : ''}`)
         ) {
           return;
         }
@@ -431,7 +454,7 @@
           !confirm(
             onPreview
               ? 'Leave now? Access ends immediately.'
-              : 'Cancel your paid plan at the end of this period?'
+              : `Cancel your paid plan at the end of this period?${upcoming ? ` ${upcoming.replaces}.` : ''}`
           )
         ) {
           return;
