@@ -6,6 +6,8 @@ import FileSaver from 'file-saver';
 import { base64ToBuffer, bufferToBase64, parseJwtBody } from './auth';
 import { AT_HEADER, ENDPOINT, RT_HEADER } from './constants';
 import { displayError as displayErrorSnackbar, CustomError, DEFAULT_ERROR_MESSAGE, SESSION_TIMED_OUT_CODE } from './errors';
+import { get } from 'svelte/store';
+import { isShallowEqual } from './utils';
 
 export function formatCredentialHeaders(credential) {
   return {
@@ -153,7 +155,9 @@ export default async function sendRequest(params, options = { displayError: true
     if (storeKeyFromObject(AT_HEADER, result.headers)) {
       const token = result.headers[AT_HEADER];
       const sessionInfo = parseJwtBody(token);
-      session.set(sessionInfo);
+      if (!isShallowEqual(get(session), sessionInfo)) {
+        session.set(sessionInfo);
+      }
     }
 
     return result;
