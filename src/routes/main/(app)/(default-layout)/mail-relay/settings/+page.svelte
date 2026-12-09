@@ -27,12 +27,13 @@
   import { capitalize } from '$lib/modules/utils';
   import { homeButton } from '$lib/stores/nav';
   import UpgradePrompt from '$lib/components/entitlements/UpgradePrompt.svelte';
+  import Radio from '$lib/components/common/Radio.svelte';
 
   const PRODUCT = 'core';
 
   let exportModalOpened;
   let newProfileModalOpened;
-  let showPGP = true;
+  let newProfileModalType = 'pgp';
   let loading = false;
   let fetchingAccountProfiles;
   let relayAccounts = [];
@@ -50,10 +51,6 @@
     if (!newProfileModalOpened) {
       newProfileModalOpened = true;
     }
-  }
-
-  function toggleShowPgpOrSmime() {
-    showPGP = !showPGP;
   }
 
   async function handleVerificationSubmitted(selectedAccountId) {
@@ -156,13 +153,15 @@
 
 <Modal bind:open={newProfileModalOpened} header maxWidth="500px">
   <FlexContainer height="100%" column gap="1rem">
-    <FlexContainer justify_content="center" zeroFlexShrink>
-      <GridContainer width="100%" template_columns="50% 50%" bgColor="var(--border-color)" border rounded gap="1px" padding="0px">
-        <Button on:click={toggleShowPgpOrSmime} width="100%" padding="0.15rem 0.3rem" height="18px" selected={showPGP} strongSelect disabled={showPGP}><small>PGP</small></Button>
-        <Button on:click={toggleShowPgpOrSmime} width="100%" padding="0.15rem 0.3rem" height="18px" selected={!showPGP} strongSelect disabled={!showPGP}><small>S/MIME</small></Button>
-      </GridContainer>
-    </FlexContainer>
-    {#if showPGP}
+    <Radio
+      width="100%"
+      padding="0.2rem"
+      options={[{ label: 'PGP', value: 'pgp' }, { label: 'S/MIME', value: 'smime' }]}
+      bind:selected={newProfileModalType}
+      xs
+      aria-label="New Profile Encryption Type"
+    />
+    {#if newProfileModalType === 'pgp'}
       <NewPgp accountId={selectedAccountId} handleClose={() => (newProfileModalOpened = false)} />
     {:else}
       <NewSmime account={selectedAccount} handleClose={() => (newProfileModalOpened = false)} />

@@ -571,7 +571,7 @@
                     />
                   </FlexContainer>
                   {#if up}
-                    <Button globalClass={['primary-color']} type="button" height="auto" xsmall rounded blendin disabled={Boolean(busy)} on:click={() => (selected = up.plan)}>
+                    <Button globalClass={['primary-color']} type="button" height="auto" xsmall padding="0.2rem 0.3rem" rounded blendin disabled={Boolean(busy)} on:click={() => (selected = up.plan)}>
                       {up.text}
                     </Button>
                   {/if}
@@ -604,22 +604,11 @@
           disabled={Boolean(busy)}
           on:click={() => startPreview(preview)}
         >
-          <FlexContainer column align_items="center" padding="0.2rem 0px" gap="0.1rem">
+          <FlexContainer column align_items="center" padding="0.3rem 0px" color="inherit" gap="0.05rem">
             <span>{busy === 'preview' ? 'Starting' : text.button}</span>
             {#if text.hint}<span class="xs">{text.hint}</span>{/if}
           </FlexContainer>
         </Button>
-        <!-- Why the beta and not the plan: paid plans are not open yet. -->
-        {#if preview.kind === 'beta' && !billing.paid_plans_open}
-          <GridContainer template_columns="18px auto" align_items="center" margin="0 0 0 0" gap="0.5rem">
-            <AnnouncementIcon color="var(--icon-color)" dimension="18px" />
-            <span class="note muted">
-              Paid plans are not open yet{billing.paid_plans_open_at
-                ? `, they open on ${day(billing.paid_plans_open_at)}`
-                : ''}. Until then the beta is the way in.
-            </span>
-          </GridContainer>
-        {/if}
       {/if}
       {#if act.mode === 'none'}
         {#if showState}<p class="state">{act.label}</p>{/if}
@@ -661,12 +650,12 @@
   <GridContainer template_columns="18px auto" align_items="center" margin="0.5rem 0 0 0" gap="0.5rem">
     <AnnouncementIcon color="var(--icon-color)" dimension="18px" />
     {#if act.mode === 'prepay'}
-      <span class="note muted">
+      <span class="note">
         No renewal and no card. You get a one-time deposit address, and the coin's price is locked
         when you start, not when you send.
       </span>
     {:else}
-      <span class="note muted">
+      <span class="note">
         Prices are shown in US dollars. Taxes, where they apply, are added by the payment provider at
         checkout and appear on your receipt.
       </span>

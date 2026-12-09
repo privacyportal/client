@@ -276,7 +276,7 @@
 
             <FlexContainer column gap="0.5rem">
               <h5 class="no-margin">Client Type</h5>
-              <Radio width="auto" options={CLIENT_TYPE_OPTIONS} bind:selected={_isPublicClient} />
+              <Radio width="auto" padding="0.2rem 1rem" options={CLIENT_TYPE_OPTIONS} bind:selected={_isPublicClient} />
             </FlexContainer>
           </FlexContainer>
 

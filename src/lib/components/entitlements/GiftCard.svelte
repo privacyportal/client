@@ -34,7 +34,7 @@
 </script>
 
 <Form on:submit={redeem}>
-  <FlexContainer gap="0.5rem" align_items="center" wrap>
+  <FlexContainer column gap="0.5rem" wrap>
     <Input
       id="gift-code"
       wide

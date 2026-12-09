@@ -129,13 +129,13 @@
         {#each PAGES as { url, icon, label, product }}
           {@const planConfig = product ? $sessionPlans?.[product] : undefined}
           <Button width="100%" height="120px" on:click={gotoPage(url, { replaceState: false })} border={$page.url.pathname === url} basic rounded>
-            <FlexContainer column align_items="center" justify_content="center" padding="0.5rem" gap="0.5rem" relative>
+            <FlexContainer column align_items="center" justify_content="center" color="inherit" padding="0.5rem" gap="0.5rem" relative>
               {#await import(`../materialIcons/${icon}.svelte`)}
                 <AppsIcon dimension="30px" opacity='0' />
               {:then Icon}
-                <Icon.default dimension="30px" />
+                <Icon.default dimension="30px" color="var(--basic-text-color)" />
               {:catch}
-                <AppsIcon dimension="30px" opacity='0' />
+                <AppsIcon dimension="30px" color="var(--basic-text-color)" opacity='0' />
               {/await}
               <span class="xs"><strong>{label}</strong></span>
               {#if planConfig?.plan && !planConfig?.default}
@@ -349,13 +349,13 @@
                     {#each PAGES as { url, icon, label, product }}
                       {@const planConfig = product ? $sessionPlans?.[product] : undefined}
                       <Button width="100%" height="120px" on:click={gotoPage(url, { replaceState: false })} border={$page.url.pathname === url} basic rounded>
-                        <FlexContainer column align_items="center" justify_content="center" padding="0.5rem" gap="0.5rem" relative>
+                        <FlexContainer column align_items="center" justify_content="center" color="inherit" padding="0.5rem" gap="0.5rem" relative>
                           {#await import(`../materialIcons/${icon}.svelte`)}
                             <AppsIcon dimension="30px" opacity='0' />
                           {:then Icon}
-                            <Icon.default dimension="30px" />
+                            <Icon.default dimension="30px" color="var(--basic-text-color)" />
                           {:catch}
-                            <AppsIcon dimension="30px" opacity='0' />
+                            <AppsIcon dimension="30px" color="var(--basic-text-color)" opacity='0' />
                           {/await}
                           <span class="xs"><strong>{label}</strong></span>
                           {#if planConfig?.plan && !planConfig?.default}
