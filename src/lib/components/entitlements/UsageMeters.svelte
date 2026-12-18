@@ -7,7 +7,6 @@
   export let usage;
   export let period;
   export let featureMeta;
-  
 
   /**
    * `limit` here is the only correct denominator: it is resolved at this

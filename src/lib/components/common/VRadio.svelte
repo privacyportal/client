@@ -10,7 +10,7 @@
   export let options;
   export let selected = options?.[0]?.value;
   export let bgColor = 'var(--basic-color)';
-  
+
   const UUID = randomUUID();
   let firstUpdate = true;
 

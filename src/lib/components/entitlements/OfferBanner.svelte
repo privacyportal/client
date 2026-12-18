@@ -57,7 +57,6 @@
 <style>
   /* The accent sits on the section so the FlexContainer keeps its own border. */
   :global(.offer) {
-    /* border-left: 4px solid var(--info-color); */
     border-color: var(--info-color) !important;
     border-width: 2px !important;
   }

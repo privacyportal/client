@@ -206,11 +206,6 @@
 </Section>
 
 <style>
-  /* .statement {
-    padding-bottom: 2rem;
-    border-bottom: 1px solid var(--border-color);
-  } */
-
   h2 {
     margin: 0;
     font-size: 1.75rem;
