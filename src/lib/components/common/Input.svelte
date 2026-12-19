@@ -7,7 +7,7 @@
   export let name = '';
   export let placeholder = '';
   export let type = 'text';
-  export let autocomplete = 'auto';
+  export let autocomplete = undefined;
   export let required = true;
   export let minlength = undefined;
   export let maxlength = undefined;
@@ -26,11 +26,15 @@
   export let mask = undefined;
   export let validateFn = undefined;
   export let danger = undefined;
+  export let bidi = undefined;
+  export let dataUIOnly = undefined;
+  export let mono = undefined;
+  export let spellcheck = undefined;
+  export let autocapitalize = undefined;
   let maskFirstFailIndex = undefined;
-
   $: shouldListenToMaskEvents = !!mask;
 
-  const SUPPORTED_STRING_TYPES = ['text', 'email', 'password', 'tel', 'date', 'time'];
+  const SUPPORTED_STRING_TYPES = ['text', 'email', 'password', 'tel', 'date', 'time', 'search', 'url'];
 
   function characterMaskCheck(charCode, charMask) {
     switch (charMask) {
@@ -194,6 +198,19 @@
     if (validateFn) {
       inputElement.setCustomValidity(validateFn(value));
     }
+
+    // manually dispatch input/change events on hidden fields
+    if (inputElement.type === 'hidden') {
+      inputElement.dispatchEvent(
+        new InputEvent('input', {
+          bubbles: true,
+          cancelable: true
+          // Optional: composed: true if crossing shadow DOM
+        })
+      );
+
+      inputElement.dispatchEvent(new Event('change', { bubbles: true }));
+    }
   }
 
   function init(el) {
@@ -256,14 +273,18 @@
             pattern
           }),
       ...(type === 'password' ? { autocomplete: 'off' } : { autocomplete }),
+      ...(type === 'text' && { spellcheck, autocapitalize }),
       ...((validateFn || mask) && { 'data-custom-validate': 'true' })
     }}
+    data-ui-only={dataUIOnly}
     class:margin
     class:flexgrow
     class:icon
     class:button
     class:wide
     class:danger
+    class:mono
+    class:bidi
     style:--icon-width={icon && iconWidth ? iconWidth : null}
   />
 {:else if type === 'number'}
@@ -283,6 +304,7 @@
     {min}
     {max}
     {step}
+    data-ui-only={dataUIOnly}
     autocomplete="off"
     class:margin
     class:flexgrow
@@ -292,6 +314,8 @@
     class:danger
     style:--icon-width={icon && iconWidth ? iconWidth : null}
   />
+{:else if type === 'hidden'}
+  <input bind:this={inputElement} bind:value on:invalid={handleInvalid} type="number" {id} {name} {required} {disabled} />
 {/if}
 
 <style>
@@ -354,5 +378,9 @@
 
   input.danger {
     border-color: var(--danger-color) !important;
+  }
+
+  input.bidi {
+    unicode-bidi: plaintext;
   }
 </style>

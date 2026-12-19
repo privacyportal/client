@@ -57,6 +57,10 @@ export default class CryptoTasks {
     return this.performTask('encrypt', { input });
   }
 
+  async decryptStr(input: string) {
+    return this.performTask('decrypt', { input });
+  }
+
   async decryptItem(item: any) {
     return this.performTask('decrypt', { item });
   }

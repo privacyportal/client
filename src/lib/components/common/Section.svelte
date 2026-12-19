@@ -2,6 +2,7 @@
   import FlexContainer from '$lib/components/common/FlexContainer.svelte';
 
   export let padding = '1rem';
+  export let margin = undefined;
   export let width = '100%';
   export let height = 'auto';
   export let align_items = 'center';
@@ -16,9 +17,10 @@
   export let nooverflow = undefined;
   export let relative = undefined;
   export let gap = undefined;
+  export let globalClass = [];
 </script>
 
-<FlexContainer column {width} {padding} {height} {textCentered} {listItem} {justify_content} {color} {bgColor} {nooverflow} {border} {rounded} {relative}>
+<FlexContainer {globalClass} column {width} {padding} {margin} {height} {textCentered} {listItem} {justify_content} {color} {bgColor} {nooverflow} {border} {rounded} {relative}>
   <div class="wrapper" class:m-width={mediumWidth} style:--align-items={align_items} style:--gap={gap}>
     <slot />
   </div>

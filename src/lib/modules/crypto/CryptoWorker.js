@@ -20,6 +20,11 @@ async function handleSearchHash({ input }) {
   return await generateSearchHash(serviceKeys.service.id, masterKey, serviceKeys.srch.sk, normalizeText(input));
 }
 
+async function handleDecryptStr({ input }) {
+  const { decrypted } = await decryptEncapsulatedData(wrappingKey, serviceKeys.acc.sk, masterKey, input);
+  return decrypted;
+}
+
 async function handleDecrypt({ item }) {
   if (item?.ct) {
     const { decrypted, foreign } = await decryptEncapsulatedData(wrappingKey, serviceKeys.acc.sk, masterKey, item.ct);
@@ -45,7 +50,7 @@ self.addEventListener(
             break;
           }
           case 'decrypt': {
-            result = await handleDecrypt(event.data?.params);
+            result = await (event.data?.params?.input ? handleDecryptStr : handleDecrypt)(event.data?.params);
             break;
           }
           case 'srch_hash': {

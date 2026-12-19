@@ -13,6 +13,7 @@
   --border-color: #cccccc;
   --dark-border-color: #777777;
   --base-border-color: #0000001a;
+  --transparent-border-color: #cccccc30;
 
   /* text colors */
   --text-color: #000000bf;
@@ -38,6 +39,8 @@
   --new-layer-x2-color: #0000001a;
   --new-layer-x3-color: #00000026;
   --down-layer-color: #ffffff4d;
+  --down-layer-x2-color: #ffffff6b;
+  --down-layer-x3-color: #ffffff8f;
   --disabled-layer-color: #000000a0;
   --base-hover-brightness: 87%;
   --base-selection-brightness: 80%;
@@ -54,6 +57,7 @@
   --danger-color: #b73933;
   --diff-color: #ac6718;
   --translucent-primary-color: #00729c33;
+  --beta-color: #aa8600;
 
   /* text colors are theme dependent */
   --basic-text-color: var(--text-light-opaque-color);
@@ -253,13 +257,16 @@ span.note {
 }
 
 span.xs,
-p.xs {
+li.xs,
+p.xs,
+code.sm {
   font-size: x-small;
 }
 
 span.sm,
 li.sm,
-p.sm {
+p.sm,
+code.sm {
   font-size: small;
 }
 
@@ -308,6 +315,18 @@ svg#logo.deactivated {
 
 .grid-span-2 {
   grid-column: span 2;
+}
+
+.bidi {
+  unicode-bidi: plaintext;
+}
+
+.beta {
+  color: var(--beta-color);
+}
+
+.strikethrough {
+  text-decoration: line-through !important;
 }
 
 @supports (-webkit-touch-callout: none) {

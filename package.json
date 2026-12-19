@@ -1,6 +1,6 @@
 {
   "name": "client",
-  "version": "0.0.76",
+  "version": "0.1.0",
   "author": "Privacy Portal",
   "license": "MIT",
   "scripts": {
@@ -41,7 +41,7 @@
     "@noble/hashes": "^1.5.0",
     "@peculiar/x509": "^1.9.7",
     "@privacyportal/client-certs": "^0.0.11",
-    "@privacyportal/client-e2ee": "^0.0.11",
+    "@privacyportal/client-e2ee": "^0.0.15",
     "@privacyportal/client-icons": "^0.0.1",
     "@types/pvutils": "^1.0.4",
     "@zxcvbn-ts/core": "^3.0.4",

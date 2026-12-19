@@ -7,14 +7,12 @@
   import Modal from '$lib/components/common/Modal.svelte';
   import Tag from '$lib/components/common/Tag.svelte';
   import ArrowDropDownIcon from '$lib/components/materialIcons/ArrowDropDownIcon.svelte';
-  import CheckCircleIcon from '$lib/components/materialIcons/CheckCircleIcon.svelte';
   import CloseIcon from '$lib/components/materialIcons/CloseIcon.svelte';
   import LockIcon from '$lib/components/materialIcons/LockIcon.svelte';
   import NoEncryptionIcon from '$lib/components/materialIcons/NoEncryptionIcon.svelte';
   import { displayError } from '$lib/modules/errors';
   import { createRelayAccount, getProfiles, getRelayAccounts, resendRelayAccountVerificationCode, verifyRelayAccount } from '$lib/modules/requests';
-  import { gotoPage } from '$lib/modules/routingUtils';
-  import { isEnhancedProtection } from '$lib/stores/account';
+  import { sessionAccess, sessionPlans } from '$lib/stores/account';
   import { defaultProfile, profiles as profilesStore } from '$lib/stores/profiles';
   import { relayAccounts as relayAccountsStore } from '$lib/stores/relay';
   import { showSnackbar } from '$lib/stores/snackbar';
@@ -26,10 +24,16 @@
   import ProfileList from './ProfileList.svelte';
   import SmimeExport from './SmimeExport.svelte';
   import AccountPreferences from './AccountPreferences.svelte';
+  import { capitalize } from '$lib/modules/utils';
+  import { homeButton } from '$lib/stores/nav';
+  import UpgradePrompt from '$lib/components/entitlements/UpgradePrompt.svelte';
+  import Radio from '$lib/components/common/Radio.svelte';
+
+  const PRODUCT = 'core';
 
   let exportModalOpened;
   let newProfileModalOpened;
-  let showPGP = true;
+  let newProfileModalType = 'pgp';
   let loading = false;
   let fetchingAccountProfiles;
   let relayAccounts = [];
@@ -41,15 +45,12 @@
   let submittingCode;
 
   $: selectedAccount = relayAccounts.find((acct) => acct.id === selectedAccountId);
+  $: accountFeatures = $sessionAccess?.products?.core?.features ?? {};
 
   function openNewProfileModal() {
     if (!newProfileModalOpened) {
       newProfileModalOpened = true;
     }
-  }
-
-  function toggleShowPgpOrSmime() {
-    showPGP = !showPGP;
   }
 
   async function handleVerificationSubmitted(selectedAccountId) {
@@ -135,11 +136,14 @@
     }
   }
 
-  onMount(fetchRelayAccounts);
+  onMount(async () => {
+    homeButton.set('/mail-relay');
+    await fetchRelayAccounts();
+  });
   onDestroy(() => {
-    console.log('ON_DESTROY');
     selectedAccountId = undefined;
     unsubscribeRelayAccounts();
+    homeButton.set(null);
   });
 </script>
 
@@ -149,13 +153,18 @@
 
 <Modal bind:open={newProfileModalOpened} header maxWidth="500px">
   <FlexContainer height="100%" column gap="1rem">
-    <FlexContainer justify_content="center" zeroFlexShrink>
-      <GridContainer width="100%" template_columns="50% 50%" bgColor="var(--border-color)" border rounded gap="1px" padding="0px">
-        <Button on:click={toggleShowPgpOrSmime} width="100%" padding="0.15rem 0.3rem" height="18px" selected={showPGP} strongSelect disabled={showPGP}><small>PGP</small></Button>
-        <Button on:click={toggleShowPgpOrSmime} width="100%" padding="0.15rem 0.3rem" height="18px" selected={!showPGP} strongSelect disabled={!showPGP}><small>S/MIME</small></Button>
-      </GridContainer>
-    </FlexContainer>
-    {#if showPGP}
+    <Radio
+      width="100%"
+      padding="0.2rem"
+      options={[
+        { label: 'PGP', value: 'pgp' },
+        { label: 'S/MIME', value: 'smime' }
+      ]}
+      bind:selected={newProfileModalType}
+      xs
+      aria-label="New Profile Encryption Type"
+    />
+    {#if newProfileModalType === 'pgp'}
       <NewPgp accountId={selectedAccountId} handleClose={() => (newProfileModalOpened = false)} />
     {:else}
       <NewSmime account={selectedAccount} handleClose={() => (newProfileModalOpened = false)} />
@@ -194,10 +203,10 @@
       {/each}
     </GridContainer>
 
-    {#if $isEnhancedProtection}
+    {#if accountFeatures?.multi_acc}
       <Form on:submit={handleAddAccount}>
         <GridContainer align_items="center" template_columns="1fr auto" mobile_template_columns="minmax(50%, 1fr) auto" gap="0.5rem">
-          <Input type="email" name="email" placeholder="Email" bind:value={addAccountEmail} disabled={loading} />
+          <Input type="email" name="email" placeholder="Email" autocomplete="auto" bind:value={addAccountEmail} disabled={loading} />
           <Button type="submit" padding="0 0.5rem" disabled={loading} primary="true" rounded><small>Add Mailbox</small></Button>
         </GridContainer>
       </Form>
@@ -206,12 +215,19 @@
 </Modal>
 
 <FlexContainer column padding="1rem" align_items="flex-start" justify_content="flex-start" gap="1rem">
-  <h1 class="no-margin">Relay Settings</h1>
+  <FlexContainer wrap align_items="baseline" gap="0.2rem 0.7rem">
+    <h1 style="display:inline-block;" class="no-margin oneline">Relay Settings</h1>
+    {#if $sessionPlans?.[PRODUCT]?.plan_dn}
+      <a href={`/billing/${PRODUCT}`}>
+        <Tag oneline backgroundColor={$sessionPlans[PRODUCT]?.color}>{capitalize($sessionPlans[PRODUCT].plan_dn)}</Tag>
+      </a>
+    {/if}
+  </FlexContainer>
 
   {#if !selectedAccountId || !selectedAccount?.id}
     <h5 class="no-margin">Loading...</h5>
   {:else}
-    {#if $isEnhancedProtection || relayAccounts.length > 1}
+    {#if accountFeatures?.multi_acc || relayAccounts.length > 1}
       <Button height="auto" width="100%" on:click={() => (accountsModalOpened = true)} padding="0.2rem 0 0.2rem 0.5rem" rounded border>
         <GridContainer align_items="center" template_columns="1fr 20px" gap="0.5rem" padding="0 0 0 0.3rem">
           <FlexContainer column gap="0.1rem">
@@ -238,7 +254,7 @@
             <GridContainer align_items="center" template_columns="minmax(1.5rem, 10rem) auto" padding="0.5rem" gap="0.5rem" bgColor="var(--new-layer-color)" rounded border>
               <h6 class="no-margin">Inbound Mail Encryption</h6>
               <GridContainer align_items="center" template_columns="min-content auto" gap="0.3rem">
-                {#if $isEnhancedProtection && $defaultProfile?.enabled}
+                {#if accountFeatures?.email_encryption && $defaultProfile?.enabled}
                   <LockIcon dimension="14px" color="var(--positive-color)" />
                   <span><small>Encrypted with {$defaultProfile?.type === 'pgp' ? 'PGP' : 'S/MIME'}</small></span>
                 {:else}
@@ -249,7 +265,7 @@
               <div class="gridline" />
               <h6 class="no-margin">Outbound Mail Encryption</h6>
               <GridContainer align_items="center" template_columns="min-content auto" gap="0.3rem">
-                {#if $isEnhancedProtection && $profilesStore?.length > 0}
+                {#if accountFeatures?.email_encryption && $profilesStore?.length > 0}
                   <LockIcon dimension="14px" color="var(--positive-color)" />
                   <span><small>Decrypted with corresponding profile</small></span>
                 {:else}
@@ -258,10 +274,10 @@
                 {/if}
               </GridContainer>
             </GridContainer>
-            {#if $isEnhancedProtection}
+            {#if accountFeatures?.email_encryption}
               <ProfileList {openNewProfileModal} />
               {#if $profilesStore?.length === 0}
-                <Button on:click={openNewProfileModal} disabled={!$isEnhancedProtection} primary rounded><small>New Encryption Profile</small></Button>
+                <Button on:click={openNewProfileModal} disabled={!accountFeatures?.email_encryption} primary rounded><small>New Encryption Profile</small></Button>
               {/if}
               <AdvancedConfig account={selectedAccount} />
             {/if}
@@ -286,7 +302,7 @@
       </FlexContainer>
     {/if}
 
-    {#if $isEnhancedProtection}
+    {#if accountFeatures?.replies}
       <AccountPreferences account={selectedAccount} />
     {/if}
 
@@ -295,18 +311,7 @@
     {/if}
   {/if}
 
-  {#if !$isEnhancedProtection}
-    <FlexContainer column bgColor="var(--new-layer-color)" padding="1.5rem" gap="0.7rem" rounded mobileScale>
-      <h4 class="no-margin">Get Enhanced Protection</h4>
-      <GridContainer gap="0.25rem" align_items="center" template_columns="20px auto">
-        <CheckCircleIcon dimension="18px" /><span><small>Get Unlimited Privacy Aliases</small></span>
-        <CheckCircleIcon dimension="18px" /><span><small>Add up to 5 personal emails</small></span>
-        <CheckCircleIcon dimension="18px" /><span><small>Encrypt emails with PGP or S/MIME</small></span>
-        <CheckCircleIcon dimension="18px" /><span><small>Send encrypted outbound mail</small></span>
-        <CheckCircleIcon dimension="18px" /><span><small>Stop metadata leaks</small></span>
-        <CheckCircleIcon dimension="18px" /><span><small>And much more...</small></span>
-      </GridContainer>
-      <Button on:click={gotoPage('/account')} padding="0.3rem 0.4rem" primary rounded><small>Go to Account</small></Button>
-    </FlexContainer>
+  {#if !accountFeatures?.email_encryption}
+    <UpgradePrompt product="core" />
   {/if}
 </FlexContainer>

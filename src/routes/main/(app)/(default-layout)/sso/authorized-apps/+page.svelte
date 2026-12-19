@@ -13,6 +13,7 @@
   import { minuteTimer } from '$lib/stores/timers';
   import { onDestroy, onMount } from 'svelte';
   import AccountInfo from './AccountInfo.svelte';
+  import { headerButton } from '$lib/stores/nav';
 
   let loading = false;
   let accountInfoModalOpened = false;
@@ -48,8 +49,14 @@
     }
   }
 
-  onMount(fetchAuthorizedApps);
-  onDestroy(unsubscribeAuthorizedApps);
+  onMount(async () => {
+    headerButton.set({ url: '/sso/applications', name: 'Developer' });
+    await fetchAuthorizedApps();
+  });
+  onDestroy(async () => {
+    unsubscribeAuthorizedApps();
+    headerButton.set(null);
+  });
 </script>
 
 <Modal bind:open={accountInfoModalOpened} header minWidth="300px" maxWidth="500px">
@@ -57,9 +64,9 @@
 </Modal>
 
 <FlexContainer column padding="1rem" align_items="flex-start" justify_content="flex-start" gap="1rem">
-  <h1 class="no-margin">Authorized Apps</h1>
+  <h1 class="no-margin">Privacy Portal SSO</h1>
   <FlexContainer column padding="1rem" bgColor="var(--new-layer-color)" gap="0.5rem" rounded>
-    <h4 class="no-margin">Private Accounts</h4>
+    <h4 class="no-margin">Authorized Apps</h4>
     <span class="xs">Applications using "Sign in with Privacy Portal".</span>
 
     {#if authorizedApps?.length > 0}

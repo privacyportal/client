@@ -6,8 +6,9 @@ export function gotoExt(path) {
   };
 }
 
-export function gotoPage(path) {
+export function gotoPage(path, opts) {
+  const { replaceState } = { replaceState: true, ...opts };
   return () => {
-    goto(path, { replaceState: true });
+    goto(path, { replaceState });
   };
 }

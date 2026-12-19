@@ -1,3 +1,4 @@
+import { DEFAULT_PRODUCT } from './constants.js';
 import sendRequest from './sendRequest.js';
 
 export async function refreshSession() {
@@ -444,13 +445,6 @@ export async function deleteAccount() {
   });
 }
 
-export async function upgradeAccount() {
-  return await sendRequest({
-    method: 'POST',
-    path: '/upgrade-account'
-  });
-}
-
 export async function getAuthenticators() {
   return await sendRequest({
     method: 'GET',
@@ -674,19 +668,6 @@ export async function patchOAuthAppSubscriptionPlan({ id, name, mau, billing }) 
   });
 }
 
-export async function submitOAuthAppFreedomTechApplication({ id, type, focus, repo, description }) {
-  return await sendRequest({
-    method: 'POST',
-    path: `/oauth/apps/${id}/freedom-tech-application/new`,
-    data: {
-      type,
-      focus,
-      ...(repo && { repo }),
-      description
-    }
-  });
-}
-
 export async function createFileSharingInvite({ nickname, recipient, address, code }) {
   return await sendRequest({
     method: 'POST',
@@ -784,5 +765,81 @@ export async function getE2EEServiceKeys({ service }) {
   return await sendRequest({
     method: 'GET',
     path: `/e2ee/keys/${service}`
+  });
+}
+
+// Entitlements & Billing
+export async function getBilling({ product = DEFAULT_PRODUCT } = { product: DEFAULT_PRODUCT }) {
+  return await sendRequest({
+    method: 'GET',
+    path: `/billing/${product}`
+  });
+}
+
+export async function changePlan({ entitlement_id, plan }) {
+  return await sendRequest({
+    method: 'PUT',
+    path: `/entitlements/${entitlement_id}`,
+    data: { plan }
+  });
+}
+
+export async function subscribe({ plan, interval, product }) {
+  return await sendRequest({
+    method: 'POST',
+    path: '/entitlements/subscriptions/new',
+    data: { product, plan, interval }
+  });
+}
+
+export async function startTrial({ product }) {
+  return await sendRequest({
+    method: 'POST',
+    path: '/entitlements/subscriptions/new-trial',
+    data: { product }
+  });
+}
+
+export async function startBeta({ product }) {
+  return await sendRequest({
+    method: 'POST',
+    path: '/entitlements/subscriptions/new-beta',
+    data: { product }
+  });
+}
+
+export async function buyCrypto({ months, currency, chain, product }) {
+  return await sendRequest({
+    method: 'POST',
+    path: '/entitlements/prepaid_plans/new',
+    data: {
+      product,
+      months,
+      provider: 'crypto',
+      ...(chain && { chain }),
+      ...(currency && { currency })
+    }
+  });
+}
+
+export async function cancelPlan({ entitlement_id }) {
+  return await sendRequest({
+    method: 'DELETE',
+    path: `/entitlements/${entitlement_id}`
+  });
+}
+
+export async function revertChange({ entitlement_id }) {
+  return await sendRequest({
+    method: 'POST',
+    path: `/entitlements/${entitlement_id}/revert`
+  });
+}
+
+export async function redeemGiftCard({ code }) {
+  return await sendRequest({
+    method: 'POST',
+    path: `/entitlements/giftcards/redeem`,
+    data: { code }
   });
 }

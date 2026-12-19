@@ -11,7 +11,7 @@
   import Logo from '$lib/components/svg/Logo.svelte';
   import { displayError } from '$lib/modules/errors';
   import { getOAuthApplication, updateOAuthApplication } from '$lib/modules/requests';
-  import { onMount } from 'svelte';
+  import { onDestroy, onMount } from 'svelte';
   import AccessManagement from './AccessManagement.svelte';
   import Credentials from './Credentials.svelte';
   import DangerZone from './DangerZone.svelte';
@@ -20,12 +20,14 @@
   import MailRelay from './MailRelay.svelte';
   import Toggle from '$lib/components/common/Toggle.svelte';
   import UsageMetrics from './UsageMetrics.svelte';
-  import SubscriptionPlan from './SubscriptionPlan.svelte';
   import Radio from '$lib/components/common/Radio.svelte';
   import InputButton from '$lib/components/common/InputButton.svelte';
   import Form from '$lib/components/common/Form.svelte';
+  import { setNavActionHandler } from '$lib/components/common/Header.svelte';
+  import { gotoPage } from '$lib/modules/routingUtils';
+  import { homeButton, navBackButton } from '$lib/stores/nav';
 
-  const SECTIONS = ['App Info', 'Credentials', 'Access Management', 'Mail Relay', 'Subscription Plan', 'Usage Metrics', 'Danger Zone'];
+  const SECTIONS = ['App Info', 'Credentials', 'Access Management', 'Mail Relay', 'Usage Metrics', 'Danger Zone'];
 
   const CLIENT_TYPE_OPTIONS = [
     { label: 'Confidential', value: false },
@@ -146,6 +148,15 @@
 
   onMount(async () => {
     await fetchApplication($page.params.id);
+    setNavActionHandler(gotoPage('/sso/applications'));
+    navBackButton.set(true);
+    homeButton.set('/sso/applications');
+  });
+
+  onDestroy(async () => {
+    setNavActionHandler(() => {});
+    navBackButton.set(null);
+    homeButton.set(null);
   });
 </script>
 
@@ -265,7 +276,7 @@
 
             <FlexContainer column gap="0.5rem">
               <h5 class="no-margin">Client Type</h5>
-              <Radio width="auto" options={CLIENT_TYPE_OPTIONS} bind:selected={_isPublicClient} />
+              <Radio width="auto" padding="0.2rem 1rem" options={CLIENT_TYPE_OPTIONS} bind:selected={_isPublicClient} />
             </FlexContainer>
           </FlexContainer>
 
@@ -356,9 +367,8 @@
         <Credentials {clientId} {clientSecrets} {isPublicClient} {loading} selected={selectedSection === 1} />
         <AccessManagement {clientId} bind:published_at {loading} selected={selectedSection === 2} {isLocalUrl} />
         <MailRelay {clientId} {domains} {loading} selected={selectedSection === 3} />
-        <SubscriptionPlan {clientId} {active_users} {relay_metrics} {plan} {fdm_tech} {loading} selected={selectedSection === 4} />
-        <UsageMetrics {active_users} {relay_metrics} bind:published_at {loading} selected={selectedSection === 5} />
-        <DangerZone id={$page.params.id} {name} selected={selectedSection === 6} />
+        <UsageMetrics {active_users} {relay_metrics} bind:published_at {loading} selected={selectedSection === 4} />
+        <DangerZone id={$page.params.id} {name} selected={selectedSection === 5} />
       </FlexContainer>
     </FlexContainer>
   </GridContainer>

@@ -342,7 +342,7 @@
               {:else}
                 <Form on:submit={handleRecoverAccount}>
                   <FlexContainer column gap="0.35rem">
-                    <Input type="email" name="email" placeholder="Email" bind:value={email} disabled={loading} />
+                    <Input type="email" name="email" placeholder="Email" autocomplete="auto" bind:value={email} disabled={loading} />
                     <Button type="submit" disabled={loading} rounded strong border={$isDarkMode}>Recover Account</Button>
                   </FlexContainer>
                 </Form>
@@ -368,7 +368,7 @@
           {:else}
             <Form on:submit={handleSignUp}>
               <FlexContainer column gap="0.35rem">
-                <Input type="email" name="email" placeholder="Email" bind:value={email} disabled={loading} />
+                <Input type="email" name="email" placeholder="Email" autocomplete="auto" bind:value={email} disabled={loading} />
                 <POW {powChallenge} on:verified={handlePOWVerified} on:not_verified={handlePOWVerificationFailed} />
                 <Button type="submit" disabled={loading} rounded strong border={$isDarkMode}>Sign Up</Button>
               </FlexContainer>

@@ -21,7 +21,7 @@
     try {
       const { data } = await registerOAuthApplication({ name, url, callback_urls: [callback_url] });
       handleClose();
-      goto(`/settings/applications/${data.id}`);
+      goto(`/sso/applications/${data.id}`);
     } catch (err) {
       console.error(err);
       displayError(err);

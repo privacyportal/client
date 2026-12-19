@@ -1,11 +1,13 @@
 import { goto } from '$app/navigation';
 import { clear as storageClear, read as storageRead, storeKeyFromObject } from '$lib/modules/storage';
-import { clearE2EEData, session } from '$lib/stores/account';
+import { clearE2EEData, session, sessionAccess } from '$lib/stores/account';
 import { showSnackbar } from '$lib/stores/snackbar';
 import FileSaver from 'file-saver';
+import { get } from 'svelte/store';
 import { base64ToBuffer, bufferToBase64, parseJwtBody } from './auth';
 import { AT_HEADER, ENDPOINT, RT_HEADER } from './constants';
-import { CustomError, DEFAULT_ERROR_MESSAGE } from './errors';
+import { CustomError, DEFAULT_ERROR_MESSAGE, SESSION_TIMED_OUT_CODE, displayError as displayErrorSnackbar } from './errors';
+import { isShallowEqual } from './utils';
 
 export function formatCredentialHeaders(credential) {
   return {
@@ -59,7 +61,7 @@ export default async function sendRequest(params, options = { displayError: true
   if (!res.ok) {
     let errorMessage = { message: DEFAULT_ERROR_MESSAGE };
     if (res.status === 401) {
-      const { data, message, status } = await res.json().catch((_) => {});
+      const { data, message, status } = await res.json().catch(() => {});
       if (data?.assertion_opts) {
         const assertionOptions = data.assertion_opts;
         assertionOptions.challenge = base64ToBuffer(assertionOptions.challenge);
@@ -97,8 +99,7 @@ export default async function sendRequest(params, options = { displayError: true
         session.set(null);
         clearE2EEData();
         storageClear();
-        errorMessage = { message: 'Session timed out.' };
-        goto('/');
+        errorMessage = { message: 'Session timed out.', body: { code: SESSION_TIMED_OUT_CODE } };
 
         if (fullError) {
           // return the error info
@@ -117,8 +118,9 @@ export default async function sendRequest(params, options = { displayError: true
       }
     }
 
-    if (displayError && !fullError) showSnackbar({ text: errorMessage.message, type: 'error' });
-    throw new CustomError(errorMessage);
+    const err = new CustomError(errorMessage);
+    if (displayError && !fullError) displayErrorSnackbar(err);
+    throw err;
   }
 
   if (downloadFile) {
@@ -138,6 +140,7 @@ export default async function sendRequest(params, options = { displayError: true
     if (result.headers['x-pp-so']) {
       // server triggered sign out
       session.set(null);
+      sessionAccess.set(null);
       clearE2EEData();
       storageClear();
       goto('/');
@@ -152,7 +155,9 @@ export default async function sendRequest(params, options = { displayError: true
     if (storeKeyFromObject(AT_HEADER, result.headers)) {
       const token = result.headers[AT_HEADER];
       const sessionInfo = parseJwtBody(token);
-      session.set(sessionInfo);
+      if (!isShallowEqual(get(session), sessionInfo)) {
+        session.set(sessionInfo);
+      }
     }
 
     return result;

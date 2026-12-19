@@ -3,13 +3,15 @@
   export let name = undefined;
   export let value = undefined;
   export let disabled = undefined;
+  export let required = undefined;
+  export let autocomplete = undefined;
   export let width = 'auto';
   export let height = '35px';
   export let padding = '0 8px';
 </script>
 
 <div class="wrapper">
-  <select bind:value on:change {name} {disabled} style:--width={width} style:--height={height} style:--padding={padding}>
+  <select bind:value on:change {name} {disabled} style:--width={width} style:--height={height} style:--padding={padding} {required} {autocomplete}>
     {#each options as option}
       <option value={option.value} disabled={option.disabled} selected={option.selected}>
         {option.text}
