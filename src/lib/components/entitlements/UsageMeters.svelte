@@ -68,12 +68,6 @@
 {/if}
 
 <style>
-  /* h2 {
-    margin: 0;
-    font-size: 1.125rem;
-    font-weight: 620;
-  } */
-
   .sub {
     margin: 0.375rem 0 1.5rem;
     color: var(--disabled-color);
@@ -84,7 +78,6 @@
     list-style: none;
     margin: 0;
     padding: 0;
-    /* max-width: 40rem; */
     width: 100%;
   }
   .meters li + li {
