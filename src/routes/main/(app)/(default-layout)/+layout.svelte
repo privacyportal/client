@@ -1,5 +1,5 @@
 <script>
-  import { browser } from '$app/env';
+  import { browser } from '$app/environment';
   import '$lib/../app.css';
   import Header from '$lib/components/common/Header.svelte';
   import Login from '$lib/components/common/Login.svelte';
