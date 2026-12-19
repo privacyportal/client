@@ -1,20 +1,20 @@
 <script>
-  import GridContainer from "$lib/components/common/GridContainer.svelte";
-  import FlexContainer from "$lib/components/common/FlexContainer.svelte";
-  import Button from "$lib/components/common/Button.svelte";
-  import Modal from "$lib/components/common/Modal.svelte";
-  import RedeemGiftCardIcon from "$lib/components/materialIcons/RedeemGiftCardIcon.svelte";
-  import CloseIcon from "$lib/components/materialIcons/CloseIcon.svelte";
+  import GridContainer from '$lib/components/common/GridContainer.svelte';
+  import FlexContainer from '$lib/components/common/FlexContainer.svelte';
+  import Button from '$lib/components/common/Button.svelte';
+  import Modal from '$lib/components/common/Modal.svelte';
+  import RedeemGiftCardIcon from '$lib/components/materialIcons/RedeemGiftCardIcon.svelte';
+  import CloseIcon from '$lib/components/materialIcons/CloseIcon.svelte';
 
-  import CurrentPlan from "./CurrentPlan.svelte";
-  import UsageMeters from "./UsageMeters.svelte";
-  import PlanPicker from "./PlanPicker.svelte";
-  import GiftCard from "./GiftCard.svelte";
-  import PendingPayment from "./PendingPayment.svelte";
+  import CurrentPlan from './CurrentPlan.svelte';
+  import UsageMeters from './UsageMeters.svelte';
+  import PlanPicker from './PlanPicker.svelte';
+  import GiftCard from './GiftCard.svelte';
+  import PendingPayment from './PendingPayment.svelte';
 
-  import { getBilling } from "$lib/modules/requests";
-  import { displayError } from "$lib/modules/errors";
-  import { linkSelection } from "$lib/modules/billing/catalog";
+  import { getBilling } from '$lib/modules/requests';
+  import { displayError } from '$lib/modules/errors';
+  import { linkSelection } from '$lib/modules/billing/catalog';
 
   export let product;
   /**
@@ -89,11 +89,7 @@
           <RedeemGiftCardIcon dimension="20px" /> Redeem Gift Card
         </Button>
       </FlexContainer>
-      <UsageMeters
-        usage={billing.usage}
-        period={billing.usage_period}
-        featureMeta={billing.feature_meta}
-      />
+      <UsageMeters usage={billing.usage} period={billing.usage_period} featureMeta={billing.feature_meta} />
     </FlexContainer>
     <FlexContainer globalClass={['dividers']} column rounded gap="1rem" overflowhidden zeroFlexShrink>
       {#if billing.pending}
@@ -105,7 +101,7 @@
 {/if}
 
 <style>
-  :global(.dividers > *:not(:last-child):not(:first-child) ) {
+  :global(.dividers > *:not(:last-child):not(:first-child)) {
     border-bottom: 1px;
     border-bottom-color: var(--transparent-border-color);
     border-bottom-style: solid;

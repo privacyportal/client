@@ -3,10 +3,10 @@ import { clear as storageClear, read as storageRead, storeKeyFromObject } from '
 import { clearE2EEData, session, sessionAccess } from '$lib/stores/account';
 import { showSnackbar } from '$lib/stores/snackbar';
 import FileSaver from 'file-saver';
+import { get } from 'svelte/store';
 import { base64ToBuffer, bufferToBase64, parseJwtBody } from './auth';
 import { AT_HEADER, ENDPOINT, RT_HEADER } from './constants';
-import { displayError as displayErrorSnackbar, CustomError, DEFAULT_ERROR_MESSAGE, SESSION_TIMED_OUT_CODE } from './errors';
-import { get } from 'svelte/store';
+import { CustomError, DEFAULT_ERROR_MESSAGE, SESSION_TIMED_OUT_CODE, displayError as displayErrorSnackbar } from './errors';
 import { isShallowEqual } from './utils';
 
 export function formatCredentialHeaders(credential) {

@@ -62,7 +62,7 @@ export function previews(catalog) {
       current,
       offered,
       days: card.trial_days ?? null,
-      ends_at: card.kind === 'beta' ? (catalog.beta?.sunset_at ?? null) : null
+      ends_at: card.kind === 'beta' ? catalog.beta?.sunset_at ?? null : null
     };
   }
   return byTarget;
@@ -130,7 +130,7 @@ export function defaultSelection(grid, mine, isPaying) {
   const previewTarget = Object.keys(grid.previewFor).find(shown);
   if (previewTarget) return previewTarget;
   const nextUp = grid.cards.find((c) => c.kind === 'paid' && c.action === 'upgrade');
-  return nextUp?.plan ?? (shown(mine) ? mine : (grid.cards[0]?.plan ?? null));
+  return nextUp?.plan ?? (shown(mine) ? mine : grid.cards[0]?.plan ?? null);
 }
 
 /**
@@ -159,9 +159,7 @@ export function linkSelection(catalog, wanted = {}) {
   const card = grid.cards.find((c) => c.plan === plan) ?? null;
 
   const sold = (c) => (c.intervals ?? []).includes(interval);
-  const okInterval =
-    (interval === 'month' || interval === 'year') &&
-    (card ? sold(card) : grid.cards.some((c) => c.kind === 'paid' && sold(c)));
+  const okInterval = (interval === 'month' || interval === 'year') && (card ? sold(card) : grid.cards.some((c) => c.kind === 'paid' && sold(c)));
 
   return { plan: card?.plan ?? null, interval: okInterval ? interval : null };
 }
@@ -226,16 +224,12 @@ export function fromPrice(card) {
   if (!m && !y) return null;
   if (!y) return { monthly: m.monthly, from: false, billedYearly: false };
   if (!m) return { monthly: y.monthly, from: false, billedYearly: true };
-  return y.monthly < m.monthly
-    ? { monthly: y.monthly, from: true, billedYearly: false }
-    : { monthly: m.monthly, from: false, billedYearly: false };
+  return y.monthly < m.monthly ? { monthly: y.monthly, from: true, billedYearly: false } : { monthly: m.monthly, from: false, billedYearly: false };
 }
 
 /** Feature rows in config order, skipping keys config left deliberately unnamed. */
 export function gridRows(catalog) {
-  return (catalog?.row_order ?? [])
-    .filter((key) => catalog?.feature_meta?.[key])
-    .map((key) => ({ key, ...catalog.feature_meta[key] }));
+  return (catalog?.row_order ?? []).filter((key) => catalog?.feature_meta?.[key]).map((key) => ({ key, ...catalog.feature_meta[key] }));
 }
 
 /**
@@ -247,9 +241,7 @@ export function gridRows(catalog) {
 export function groupedRows(catalog) {
   const rows = gridRows(catalog);
   const byKey = new Map(rows.map((r) => [r.key, r]));
-  const groups = (catalog?.feature_groups ?? [])
-    .map((g) => ({ label: g.label, rows: g.keys.map((k) => byKey.get(k)).filter(Boolean) }))
-    .filter((g) => g.rows.length);
+  const groups = (catalog?.feature_groups ?? []).map((g) => ({ label: g.label, rows: g.keys.map((k) => byKey.get(k)).filter(Boolean) })).filter((g) => g.rows.length);
   const placed = new Set(groups.flatMap((g) => g.rows.map((r) => r.key)));
   const rest = rows.filter((r) => !placed.has(r.key));
   return rest.length ? [...groups, { label: null, rows: rest }] : groups;

@@ -1,7 +1,7 @@
 <script>
-  import { createEventDispatcher } from "svelte";
-  import FlexContainer from "./FlexContainer.svelte";
-  import { randomUUID } from "@privacyportal/client-e2ee";
+  import { createEventDispatcher } from 'svelte';
+  import FlexContainer from './FlexContainer.svelte';
+  import { randomUUID } from '@privacyportal/client-e2ee';
 
   const dispatch = createEventDispatcher();
 
@@ -24,7 +24,7 @@
   {#each options as { value, label, description, disabled }, index}
     <input type="radio" id={`${UUID}_${index}`} {value} {disabled} bind:group={selected} />
     <label for={`${UUID}_${index}`} class="button" class:disabled class:selected={value === selected}>
-      <FlexContainer column {bgColor} width='100%' padding="0.5rem" gap="0.3rem" align_items="flex-start">
+      <FlexContainer column {bgColor} width="100%" padding="0.5rem" gap="0.3rem" align_items="flex-start">
         <span class="sm start"><strong>{label}</strong></span>
         {#if description}
           <span class="xs start">{description}</span>

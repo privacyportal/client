@@ -25,9 +25,19 @@
 
 <GridContainer {height} {width} {margin} template_columns={`repeat(${options.length}, 1fr)`} align_items="stretch" rounded border nooverflow>
   {#each options as { value, label, icon, color, disabled }}
-    {@const id = slugify(`${name ?? ''}-${label}`) }
-    <input type="radio" {id} {name} {value} bind:group={selected} disabled={disabled} />
-    <label data-label={label} class:wrap class="button unselectable" class:xs for={id} class:icon={icon?.name} class:hero-icon={icon?.hero} style:--padding={padding} style:--bg-color={color ?? 'var(--base-color)'}>
+    {@const id = slugify(`${name ?? ''}-${label}`)}
+    <input type="radio" {id} {name} {value} bind:group={selected} {disabled} />
+    <label
+      data-label={label}
+      class:wrap
+      class="button unselectable"
+      class:xs
+      for={id}
+      class:icon={icon?.name}
+      class:hero-icon={icon?.hero}
+      style:--padding={padding}
+      style:--bg-color={color ?? 'var(--base-color)'}
+    >
       {#if icon?.name}
         {#await import(`../materialIcons/${icon.name}.svelte`)}
           <span></span>
@@ -69,16 +79,19 @@
     position: relative;
   }
 
-  .button.wrap::before, .button:not(.wrap) > .layer::after {         /* hidden bold copy: sets the size */
+  .button.wrap::before,
+  .button:not(.wrap) > .layer::after {
+    /* hidden bold copy: sets the size */
     content: attr(data-label);
-    content: attr(data-label) / "";
+    content: attr(data-label) / '';
     display: block;
     visibility: hidden;
     overflow: hidden;
     font-weight: 900;
   }
 
-  .button:not(.wrap) > .layer::after {         /* hidden bold copy: sets the size */
+  .button:not(.wrap) > .layer::after {
+    /* hidden bold copy: sets the size */
     height: 0;
   }
 
@@ -88,8 +101,8 @@
     padding: inherit;
     container-type: size;
     display: grid;
-    place-items: center;   /* centers both ways */
-    text-align: center;    /* centers the two lines against each other when wrapped */
+    place-items: center; /* centers both ways */
+    text-align: center; /* centers the two lines against each other when wrapped */
   }
 
   .button.wrap > .layer > span {

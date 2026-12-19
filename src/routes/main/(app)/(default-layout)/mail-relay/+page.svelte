@@ -32,7 +32,10 @@
   import { encryptAddressData } from '$lib/modules/mrelayUtil';
 
   $: accountResources = $sessionAccess?.products?.core?.resources;
-  $: remainingAddresses = !fetchingAddresses && addressesCount !== undefined && oidcAddressesCount !== undefined && typeof accountResources?.max_relay_addrs === 'number' ? Math.max(accountResources.max_relay_addrs - (addressesCount - oidcAddressesCount), 0) : undefined;
+  $: remainingAddresses =
+    !fetchingAddresses && addressesCount !== undefined && oidcAddressesCount !== undefined && typeof accountResources?.max_relay_addrs === 'number'
+      ? Math.max(accountResources.max_relay_addrs - (addressesCount - oidcAddressesCount), 0)
+      : undefined;
 
   const SORT_BY = {
     date: 'Newest first',

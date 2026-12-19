@@ -14,13 +14,11 @@
    */
   $: terms = Object.entries(offer?.terms ?? {}).map(([interval, t]) => ({ interval, ...t }));
 
-  $: planNames = (offer?.applies_to_plans ?? []).map(
-    (plan) => plans.find((p) => p.plan === plan)?.display_name ?? plan
-  );
+  $: planNames = (offer?.applies_to_plans ?? []).map((plan) => plans.find((p) => p.plan === plan)?.display_name ?? plan);
 </script>
 
 {#if offer && terms.length}
-  <Section globalClass={["offer"]} align_items="start" margin="2rem 0;" gap="0.5rem" bgColor="var(--new-layer-color)" padding="1rem 1rem" border rounded aria-labelledby="offer-heading">
+  <Section globalClass={['offer']} align_items="start" margin="2rem 0;" gap="0.5rem" bgColor="var(--new-layer-color)" padding="1rem 1rem" border rounded aria-labelledby="offer-heading">
     <h3 id="offer-heading" class="no-margin">{offer.description ?? 'You have a discount waiting'}</h3>
 
     <ul>
@@ -47,9 +45,7 @@
       {:else}
         Applies to any paid plan.
       {/if}
-      Choose a plan by {day(offer.expires_at)} ({fromNow(offer.expires_at)}) to get it. There is
-      nothing to claim: it is applied when you pay, and the prices in the plan picker already
-      include it.
+      Choose a plan by {day(offer.expires_at)} ({fromNow(offer.expires_at)}) to get it. There is nothing to claim: it is applied when you pay, and the prices in the plan picker already include it.
     </p>
   </Section>
 {/if}

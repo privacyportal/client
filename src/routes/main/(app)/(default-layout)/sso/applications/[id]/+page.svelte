@@ -157,7 +157,7 @@
     setNavActionHandler(() => {});
     navBackButton.set(null);
     homeButton.set(null);
-  })
+  });
 </script>
 
 <Modal bind:open={uploadIconModalOpened} header minWidth="300px" maxWidth="500px">

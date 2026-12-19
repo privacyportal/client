@@ -156,7 +156,10 @@
     <Radio
       width="100%"
       padding="0.2rem"
-      options={[{ label: 'PGP', value: 'pgp' }, { label: 'S/MIME', value: 'smime' }]}
+      options={[
+        { label: 'PGP', value: 'pgp' },
+        { label: 'S/MIME', value: 'smime' }
+      ]}
       bind:selected={newProfileModalType}
       xs
       aria-label="New Profile Encryption Type"
@@ -309,6 +312,6 @@
   {/if}
 
   {#if !accountFeatures?.email_encryption}
-    <UpgradePrompt product="core"/>
+    <UpgradePrompt product="core" />
   {/if}
 </FlexContainer>

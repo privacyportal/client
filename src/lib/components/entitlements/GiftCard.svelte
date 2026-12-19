@@ -35,18 +35,7 @@
 
 <Form on:submit={redeem}>
   <FlexContainer column gap="0.5rem" wrap>
-    <Input
-      id="gift-code"
-      wide
-      bind:value={code}
-      placeholder="Enter code"
-      autocomplete="off"
-      autocapitalize="characters"
-      spellcheck="false"
-      mono
-      required
-      focus
-    />
+    <Input id="gift-code" wide bind:value={code} placeholder="Enter code" autocomplete="off" autocapitalize="characters" spellcheck="false" mono required focus />
     <Button type="submit" padding="0px 1rem" primary rounded disabled={busy || !code.trim()}>
       {busy ? 'Checking' : 'Redeem'}
     </Button>

@@ -21,9 +21,7 @@
     if (!mine || mine.kind !== 'free') return null;
 
     const grid = planGrid(billing);
-    const target =
-      grid.cards.find((c) => c.kind === 'paid' && grid.previewFor[c.plan]?.offered) ??
-      grid.cards.find((c) => c.kind === 'paid' && c.action === 'upgrade');
+    const target = grid.cards.find((c) => c.kind === 'paid' && grid.previewFor[c.plan]?.offered) ?? grid.cards.find((c) => c.kind === 'paid' && c.action === 'upgrade');
     if (!target) return null;
 
     const gains = planChanges(mine, target, gridRows(billing)).filter((c) => c.up);
@@ -117,7 +115,8 @@
         {#each p.gains as g}
           <CheckCircleIcon dimension="18px" color="var(--positive-color)" />
           <span class="sm">
-            {g.text} {#if g.was}<span class="muted">(you have {g.was})</span>{/if}
+            {g.text}
+            {#if g.was}<span class="muted">(you have {g.was})</span>{/if}
           </span>
         {/each}
       </GridContainer>

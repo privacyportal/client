@@ -12,13 +12,13 @@
     <div class="wrapper">
       <nav>
         <div>
-          <slot name="left"/>
+          <slot name="left" />
         </div>
         <div>
-          <slot name="center"/>
+          <slot name="center" />
         </div>
         <div>
-          <slot name="right"/>
+          <slot name="right" />
         </div>
       </nav>
     </div>

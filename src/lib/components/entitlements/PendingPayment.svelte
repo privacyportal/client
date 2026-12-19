@@ -77,20 +77,16 @@
   });
 </script>
 
-<Section globalClass={["action"]} align_items="start" margin="2rem 0;" gap="0.5rem" bgColor="var(--new-layer-color)" padding="1rem 1rem" border rounded aria-labelledby="offer-heading">
+<Section globalClass={['action']} align_items="start" margin="2rem 0;" gap="0.5rem" bgColor="var(--new-layer-color)" padding="1rem 1rem" border rounded aria-labelledby="offer-heading">
   {#if pending.kind === 'crypto_intent'}
     <h3 id="pending-heading" class="no-margin">Waiting for your payment</h3>
     <FlexContainer column margin="0.5rem 0 0 0" gap="0.5rem">
       <span class="sm">
-        {count(pending.months)} month{pending.months === 1 ? '' : 's'} of {planName}, reserved for
-        you. Access starts once the network confirms the transfer.
+        {count(pending.months)} month{pending.months === 1 ? '' : 's'} of {planName}, reserved for you. Access starts once the network confirms the transfer.
       </span>
 
       {#if expired}
-        <span class="sm">
-          This payment window has closed. Start a new purchase below. If you already sent funds,
-          contact support with your transaction hash and we will credit it.
-        </span>
+        <span class="sm"> This payment window has closed. Start a new purchase below. If you already sent funds, contact support with your transaction hash and we will credit it. </span>
       {:else}
         <GridContainer template_columns="1fr 2fr" mobile_template_columns="1fr" padding="0 0 0.5rem 0" gap="2rem 3rem">
           {#if url}
@@ -100,9 +96,7 @@
                   <QrCode bind:value={url} />
 
                   <span class="sm muted">
-                    {withAmount
-                      ? 'Scan with your wallet. The address and amount are both in the code.'
-                      : 'Scan with your wallet for the address, then enter the amount shown above.'}
+                    {withAmount ? 'Scan with your wallet. The address and amount are both in the code.' : 'Scan with your wallet for the address, then enter the amount shown above.'}
                   </span>
                 </FlexContainer>
               </div>
@@ -110,14 +104,7 @@
           {/if}
 
           <FlexContainer column justify_content="center">
-            <GridContainer
-              template_columns="minmax(7rem, max-content) auto"
-              align_items="center"
-              justify_items="stretch"
-              margin="0"
-              padding="0.5rem 0"
-              gap="0.3rem 1rem"
-            >
+            <GridContainer template_columns="minmax(7rem, max-content) auto" align_items="center" justify_items="stretch" margin="0" padding="0.5rem 0" gap="0.3rem 1rem">
               <span class="sm muted"><strong>Send exactly</strong></span>
               <FlexContainer globalClass={['btn-height']} bgColor="var(--down-layer-color)" align_items="center" padding="0.3rem 1rem" rounded>
                 <span class="sm">
@@ -152,9 +139,7 @@
                 </Button>
               {:else}
                 <FlexContainer globalClass={['btn-height']} bgColor="var(--down-layer-color)" align_items="center" padding="0.3rem 1rem" rounded>
-                  <span class="sm">
-                    This address can no longer be shown. Contact support to finish this payment.
-                  </span>
+                  <span class="sm"> This address can no longer be shown. Contact support to finish this payment. </span>
                 </FlexContainer>
               {/if}
 
@@ -172,17 +157,12 @@
         </GridContainer>
 
         <span class="sm">
-          Send the full amount in one transfer from a wallet you control. This address is used once,
-          for this purchase only.
+          Send the full amount in one transfer from a wallet you control. This address is used once, for this purchase only.
           {#if pending.min_confirmations}
-            We credit your account after {count(pending.min_confirmations)} network confirmation{pending.min_confirmations ===
-            1
-              ? ''
-              : 's'}, so expect a short wait after you send.
+            We credit your account after {count(pending.min_confirmations)} network confirmation{pending.min_confirmations === 1 ? '' : 's'}, so expect a short wait after you send.
           {/if}
           {#if pending.locked_rate_usd_cents_per_month}
-            Your rate of {money(pending.locked_rate_usd_cents_per_month)} per month is locked for
-            this payment and will not change while you send.
+            Your rate of {money(pending.locked_rate_usd_cents_per_month)} per month is locked for this payment and will not change while you send.
           {/if}
         </span>
         <GridContainer template_columns="18px auto" align_items="center" margin="0.5rem 0 0 0" gap="0.5rem">
@@ -195,12 +175,10 @@
     <h3 id="pending-heading" class="no-margin">Finish your payment</h3>
     <FlexContainer column margin="0.5rem 0 0 0" gap="0.5rem">
       <span class="sm">
-        Your {planName} subscription is set up but the card payment was not completed, so it is not
-        active yet.
+        Your {planName} subscription is set up but the card payment was not completed, so it is not active yet.
       </span>
       <span class="sm muted">
-        Complete the payment with your provider to start the plan. If you closed the payment window,
-        start the plan again below and you will be asked for your card once more.
+        Complete the payment with your provider to start the plan. If you closed the payment window, start the plan again below and you will be asked for your card once more.
       </span>
     </FlexContainer>
   {/if}

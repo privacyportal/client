@@ -10,35 +10,26 @@
   import { run } from '$lib/stores/billing.js';
   import { changePlan, subscribe, startTrial, startBeta, cancelPlan, buyCrypto } from '$lib/modules/requests';
   import { money, day, gridCell, gridValue } from '$lib/modules/billing/format.js';
-  import {
-    planGrid,
-    gridRows,
-    groupedRows,
-    headlinePrice,
-    fromPrice,
-    previewCell,
-    planChanges,
-    defaultSelection
-  } from '$lib/modules/billing/catalog';
+  import { planGrid, gridRows, groupedRows, headlinePrice, fromPrice, previewCell, planChanges, defaultSelection } from '$lib/modules/billing/catalog';
   import { slugify } from '$lib/modules/utils';
   import OfferBanner from './OfferBanner.svelte';
-
 
   export let billing;
   export let interval = 'month';
   /** Reloads the billing data, which the page owns. Called after every action. */
   export let fetchBilling;
 
-  const BILLING_OPTIONS = [{ label: 'Monthly Billing', value: 'month' }, { label: 'Yearly Billing', value: 'year' }];
+  const BILLING_OPTIONS = [
+    { label: 'Monthly Billing', value: 'month' },
+    { label: 'Yearly Billing', value: 'year' }
+  ];
 
   /**
    * Prepaid (crypto) is the third way to pay, beside Monthly and Yearly, and is
    * offered wherever the product takes crypto, so it is always in view. Someone
    * already on prepaid time opens on it, since adding months is all they can buy.
    */
-  $: billingOptions = billing.crypto
-    ? [...BILLING_OPTIONS, { label: 'Prepaid (Crypto)', value: 'prepaid' }]
-    : BILLING_OPTIONS;
+  $: billingOptions = billing.crypto ? [...BILLING_OPTIONS, { label: 'Prepaid (Crypto)', value: 'prepaid' }] : BILLING_OPTIONS;
   if (billing.current?.type === 'prepaid' && billing.crypto) interval = 'prepaid';
   $: if (interval === 'prepaid' && !billing.crypto) interval = 'month';
 
@@ -125,12 +116,11 @@
    * other plan puts the two side by side, and colour marks only what would
    * change.
    */
-  $: baseline = previewDiffers ? preview.card : (billing.plans.find((p) => p.plan === home) ?? null);
+  $: baseline = previewDiffers ? preview.card : billing.plans.find((p) => p.plan === home) ?? null;
   $: compare = Boolean(card && baseline && card.plan !== baseline.plan);
   $: changeFor = compare ? new Map(planChanges(baseline, card, rows).map((c) => [c.row.key, c])) : new Map();
   $: cols = compare ? '1fr 1fr' : '1fr';
   $: columns = compare ? [baseline, card] : card ? [card] : [];
-
 
   $: preview = card ? grid.previewFor[card.plan] : null;
   $: text = preview ? previewText(preview) : null;
@@ -156,28 +146,27 @@
    * that plan beside this one. Measured against the beta or trial values shown,
    * so nothing is offered that the preview already gives. { [key]: {plan, text} }
    */
-  $: upgradeFor = compare || !card ? new Map() : new Map(
-    rows.flatMap((row) => {
-      const from = shown[0] && previewCell(shown[0], card, row) ? shown[0].card : card;
-      for (const c of grid.cards) {
-        if (c.plan === card.plan) continue;
-        const ch = planChanges(from, c, [row])[0];
-        if (!ch?.up) continue;
-        const where = `${c.display_name} Plan`;
-        const text = row.format === 'capacity' ? `${ch.now.text} on ${where}` : `Available on ${where}`;
-        return [[row.key, { plan: c.plan, text }]];
-      }
-      return [];
-    })
-  );
+  $: upgradeFor =
+    compare || !card
+      ? new Map()
+      : new Map(
+          rows.flatMap((row) => {
+            const from = shown[0] && previewCell(shown[0], card, row) ? shown[0].card : card;
+            for (const c of grid.cards) {
+              if (c.plan === card.plan) continue;
+              const ch = planChanges(from, c, [row])[0];
+              if (!ch?.up) continue;
+              const where = `${c.display_name} Plan`;
+              const text = row.format === 'capacity' ? `${ch.now.text} on ${where}` : `Available on ${where}`;
+              return [[row.key, { plan: c.plan, text }]];
+            }
+            return [];
+          })
+        );
 
   /** Prepaid only applies while its option is selected and in view. */
   $: prepaid = showInterval && interval === 'prepaid';
-  $: act = card
-    ? prepaid
-      ? prepayAction(card, current, months, coin, billing.pending)
-      : action(card, current, hasSubscription, onPreview, home, upcoming)
-    : null;
+  $: act = card ? (prepaid ? prepayAction(card, current, months, coin, billing.pending) : action(card, current, hasSubscription, onPreview, home, upcoming)) : null;
   /** Whether the plan can be bought on the chosen interval. The server picks the
    *  provider, and `intervals` lists only what that provider sells. */
   $: sold = Boolean(card?.intervals?.includes(interval));
@@ -213,9 +202,7 @@
       case 'unavailable':
         return {
           mode: 'none',
-          label: billing.paid_plans_open_at
-            ? `Available from ${day(billing.paid_plans_open_at)}`
-            : 'Not available yet'
+          label: billing.paid_plans_open_at ? `Available from ${day(billing.paid_plans_open_at)}` : 'Not available yet'
         };
       case 'upgrade':
       case 'downgrade': {
@@ -230,12 +217,7 @@
         // Where a scheduled cancel lands: already on its way, nothing to do.
         if (card.plan === upcoming?.plan) return { mode: 'none', label: `Starts ${day(upcoming.at)}` };
         if (card.kind === 'free') {
-          const label =
-            onPreview === 'beta'
-              ? 'Leave the beta'
-              : onPreview === 'trial'
-                ? 'End the trial'
-                : `Cancel and return to ${name}`;
+          const label = onPreview === 'beta' ? 'Leave the beta' : onPreview === 'trial' ? 'End the trial' : `Cancel and return to ${name}`;
           return { mode: 'cancel', label, hint: upcoming?.replaces };
         }
         if (onPreview && card.plan === home) {
@@ -338,10 +320,7 @@
       if (c.plan !== offer?.tier) return { lines: [{ text: 'Not sold prepaid' }], billing: null };
       const discounted = offer.discounted_rate_usd_cents_per_month != null;
       return {
-        lines: [
-          ...(discounted ? [{ text: money(offer.rate_usd_cents_per_month), unit, strike: true }] : []),
-          { text: money(cryptoRate(offer)), unit }
-        ],
+        lines: [...(discounted ? [{ text: money(offer.rate_usd_cents_per_month), unit, strike: true }] : []), { text: money(cryptoRate(offer)), unit }],
         billing: 'Paid up front in crypto'
       };
     }
@@ -351,10 +330,7 @@
       const after = fromPrice(c);
       const yearly = after && (after.from || after.billedYearly);
       return {
-        lines: [
-          ...(after ? [{ text: money(after.monthly), unit: yearly ? `${unit} (yearly)` : unit, strike: true }] : []),
-          { text: money(0), unit, beta: true }
-        ],
+        lines: [...(after ? [{ text: money(after.monthly), unit: yearly ? `${unit} (yearly)` : unit, strike: true }] : []), { text: money(0), unit, beta: true }],
         billing: after ? null : 'During the beta'
       };
     }
@@ -367,14 +343,8 @@
     const h = headlinePrice(c, interval);
     if (!h) return { lines: [{ text: `Not sold ${interval === 'year' ? 'yearly' : 'monthly'}` }], billing: null };
     return {
-      lines: [
-        ...(h.list ? [{ text: money(h.list), unit, strike: true }] : []),
-        { text: money(h.monthly), unit }
-      ],
-      billing:
-        interval === 'year'
-          ? `Billed ${money(h.billed)} yearly${h.save ? `, save ${h.save}%` : ''}`
-          : 'Monthly billing'
+      lines: [...(h.list ? [{ text: money(h.list), unit, strike: true }] : []), { text: money(h.monthly), unit }],
+      billing: interval === 'year' ? `Billed ${money(h.billed)} yearly${h.save ? `, save ${h.save}%` : ''}` : 'Monthly billing'
     };
   }
 
@@ -408,64 +378,41 @@
 
   function startPreview(preview) {
     if (preview.kind === 'beta') return track('preview', () => startBeta({ product }), 'You are in the beta.');
-    return track(
-      'preview',
-      () => startTrial({ product }),
-      preview.days ? `Your ${preview.days} day trial has started.` : 'Your trial has started.'
-    );
+    return track('preview', () => startTrial({ product }), preview.days ? `Your ${preview.days} day trial has started.` : 'Your trial has started.');
   }
 
   function submit(card, act) {
     switch (act.mode) {
       case 'change':
-        if (
-          card.action === 'downgrade' &&
-          !confirm(`Move to ${card.display_name} at the end of your current period?${upcoming ? ` ${upcoming.replaces}.` : ''}`)
-        ) {
+        if (card.action === 'downgrade' && !confirm(`Move to ${card.display_name} at the end of your current period?${upcoming ? ` ${upcoming.replaces}.` : ''}`)) {
           return;
         }
-        return track('plan', () => changePlan(current.entitlement_id, card.plan), (result) =>
-          result?.entitlement?.scheduled_change
-            ? 'Your plan changes at the end of this billing period.'
-            : 'Your plan has been updated.'
+        return track(
+          'plan',
+          () => changePlan(current.entitlement_id, card.plan),
+          (result) => (result?.entitlement?.scheduled_change ? 'Your plan changes at the end of this billing period.' : 'Your plan has been updated.')
         );
 
       case 'subscribe': {
         if (!sold) return;
         // No provider: the server decides which one takes new subscriptions.
-        return track('plan', () => subscribe({ product, plan: card.plan, interval }), (result) =>
-          result?.client_secret
-            ? 'Confirm your card to finish starting this plan.'
-            : 'Your plan has started.'
+        return track(
+          'plan',
+          () => subscribe({ product, plan: card.plan, interval }),
+          (result) => (result?.client_secret ? 'Confirm your card to finish starting this plan.' : 'Your plan has started.')
         );
       }
 
       case 'prepay': {
         const [currency, chain] = coin.split(':');
-        return track(
-          'plan',
-          () => buyCrypto({ product, months: Number(months), currency, chain }),
-          'Your deposit address is ready. Send the exact amount shown to finish.'
-        );
+        return track('plan', () => buyCrypto({ product, months: Number(months), currency, chain }), 'Your deposit address is ready. Send the exact amount shown to finish.');
       }
 
       case 'cancel':
-        if (
-          !confirm(
-            onPreview
-              ? 'Leave now? Access ends immediately.'
-              : `Cancel your paid plan at the end of this period?${upcoming ? ` ${upcoming.replaces}.` : ''}`
-          )
-        ) {
+        if (!confirm(onPreview ? 'Leave now? Access ends immediately.' : `Cancel your paid plan at the end of this period?${upcoming ? ` ${upcoming.replaces}.` : ''}`)) {
           return;
         }
-        return track(
-          'plan',
-          () => cancelPlan({ entitlement_id: current.entitlement_id }),
-          onPreview
-            ? 'Done. You are back on the free plan.'
-            : 'Your plan will end when this period closes.'
-        );
+        return track('plan', () => cancelPlan({ entitlement_id: current.entitlement_id }), onPreview ? 'Done. You are back on the free plan.' : 'Your plan will end when this period closes.');
     }
   }
 </script>
@@ -483,7 +430,7 @@
   <!-- Two controls that fit any number of plans on a phone: which plan, and
         how it is billed. Each option names its price, so the dropdown still
         shows what every plan costs. -->
-  <GridContainer template_columns={showInterval ? "1fr auto" : "1fr"} mobile_template_columns="1fr" align_items="stretch" gap="0.5rem">
+  <GridContainer template_columns={showInterval ? '1fr auto' : '1fr'} mobile_template_columns="1fr" align_items="stretch" gap="0.5rem">
     {#if grid.cards.length > 1}
       <!-- Locked while an action runs, so the plan cannot change under it. -->
       <Select bind:value={selected} options={planOptions} disabled={Boolean(busy)} />
@@ -491,15 +438,7 @@
       <strong>{card?.display_name ?? ''}</strong>
     {/if}
     {#if showInterval}
-      <Radio
-        height="100%"
-        width="auto"
-        name={`${slugify(`${product}-interval`)}`}
-        options={billingOptions}
-        bind:selected={interval}
-        xs
-        aria-label="Billing interval"
-      />
+      <Radio height="100%" width="auto" name={`${slugify(`${product}-interval`)}`} options={billingOptions} bind:selected={interval} xs aria-label="Billing interval" />
     {/if}
   </GridContainer>
 
@@ -516,7 +455,8 @@
             <!-- "(trial)" or "(beta)" wherever the account is on one, and on an offered beta. -->
             <FlexContainer column gap="0.1rem">
               <span class="xs">{titleOf(col, compare, c, home)}</span>
-              <strong class="sm">{ownColumn ? card.display_name : c.display_name}
+              <strong class="sm"
+                >{ownColumn ? card.display_name : c.display_name}
                 {#if tag}
                   <small class="beta">({tag})</small>
                 {/if}
@@ -595,15 +535,7 @@
 
     <FlexContainer column gap="0.4rem">
       {#if previewOffered}
-        <Button
-          type="button"
-          rounded
-          height={text.hint ? "auto" : "35px"}
-          width="100%"
-          primary
-          disabled={Boolean(busy)}
-          on:click={() => startPreview(preview)}
-        >
+        <Button type="button" rounded height={text.hint ? 'auto' : '35px'} width="100%" primary disabled={Boolean(busy)} on:click={() => startPreview(preview)}>
           <FlexContainer column align_items="center" padding="0.3rem 0px" color="inherit" gap="0.05rem">
             <span>{busy === 'preview' ? 'Starting' : text.button}</span>
             {#if text.hint}<span class="xs">{text.hint}</span>{/if}
@@ -650,15 +582,9 @@
   <GridContainer template_columns="18px auto" align_items="center" margin="0.5rem 0 0 0" gap="0.5rem">
     <AnnouncementIcon color="var(--icon-color)" dimension="18px" />
     {#if act.mode === 'prepay'}
-      <span class="note">
-        No renewal and no card. You get a one-time deposit address, and the coin's price is locked
-        when you start, not when you send.
-      </span>
+      <span class="note"> No renewal and no card. You get a one-time deposit address, and the coin's price is locked when you start, not when you send. </span>
     {:else}
-      <span class="note">
-        Prices are shown in US dollars. Taxes, where they apply, are added by the payment provider at
-        checkout and appear on your receipt.
-      </span>
+      <span class="note"> Prices are shown in US dollars. Taxes, where they apply, are added by the payment provider at checkout and appear on your receipt. </span>
     {/if}
   </GridContainer>
 </Section>

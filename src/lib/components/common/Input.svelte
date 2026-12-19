@@ -201,11 +201,13 @@
 
     // manually dispatch input/change events on hidden fields
     if (inputElement.type === 'hidden') {
-      inputElement.dispatchEvent(new InputEvent('input', {
-        bubbles: true,
-        cancelable: true,
-        // Optional: composed: true if crossing shadow DOM
-      }));
+      inputElement.dispatchEvent(
+        new InputEvent('input', {
+          bubbles: true,
+          cancelable: true
+          // Optional: composed: true if crossing shadow DOM
+        })
+      );
 
       inputElement.dispatchEvent(new Event('change', { bubbles: true }));
     }
@@ -313,16 +315,7 @@
     style:--icon-width={icon && iconWidth ? iconWidth : null}
   />
 {:else if type === 'hidden'}
-  <input
-    bind:this={inputElement}
-    bind:value
-    on:invalid={handleInvalid}
-    type="number"
-    {id}
-    {name}
-    {required}
-    {disabled}
-  />
+  <input bind:this={inputElement} bind:value on:invalid={handleInvalid} type="number" {id} {name} {required} {disabled} />
 {/if}
 
 <style>

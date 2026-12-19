@@ -49,7 +49,7 @@
   const PAGES = [
     { url: '/mail-relay', icon: 'MailIcon', label: 'Mail Relay', product: 'core' },
     { url: '/file-sharing/sender', icon: 'LinkIcon', label: 'PDF Sharing' },
-    { url: '/sso/authorized-apps', icon: 'PassKeyIcon', label: 'Privacy Portal SSO', product: 'sso' },
+    { url: '/sso/authorized-apps', icon: 'PassKeyIcon', label: 'Privacy Portal SSO', product: 'sso' }
   ];
 
   setContext('nav-button-actions', {
@@ -131,11 +131,11 @@
           <Button width="100%" height="120px" on:click={gotoPage(url, { replaceState: false })} border={$page.url.pathname === url} basic rounded>
             <FlexContainer column align_items="center" justify_content="center" color="inherit" padding="0.5rem" gap="0.5rem" relative>
               {#await import(`../materialIcons/${icon}.svelte`)}
-                <AppsIcon dimension="30px" opacity='0' />
+                <AppsIcon dimension="30px" opacity="0" />
               {:then Icon}
                 <Icon.default dimension="30px" color="var(--basic-text-color)" />
               {:catch}
-                <AppsIcon dimension="30px" color="var(--basic-text-color)" opacity='0' />
+                <AppsIcon dimension="30px" color="var(--basic-text-color)" opacity="0" />
               {/await}
               <span class="xs"><strong>{label}</strong></span>
               {#if planConfig?.plan && !planConfig?.default}
@@ -193,11 +193,11 @@
                   <Button on:click={closeOnExit(gotoPage(url, { replaceState: false }))} flexgrow ascolumn align_items="flex-start">
                     <FlexContainer align_items="center" gap="0.5rem">
                       {#await import(`../materialIcons/${icon}.svelte`)}
-                        <AppsIcon dimension="23px" opacity='0' />
+                        <AppsIcon dimension="23px" opacity="0" />
                       {:then Icon}
                         <Icon.default dimension="23px" />
                       {:catch}
-                        <AppsIcon dimension="23px" opacity='0' />
+                        <AppsIcon dimension="23px" opacity="0" />
                       {/await}
                       <span>{label}</span>
                     </FlexContainer>
@@ -338,7 +338,7 @@
                 <Button on:click={gotoPage($headerButton.url, { replaceState: false })} height="34px" margin="0px" padding="0px 0.3rem" border rounded noMobile>
                   <FlexContainer align_items="center" gap="0.2rem">
                     <SettingsIcon dimension="24px" />
-                    <span class="xs"><strong>{$headerButton.name || ''}<br/>Settings</strong></span>
+                    <span class="xs"><strong>{$headerButton.name || ''}<br />Settings</strong></span>
                   </FlexContainer>
                 </Button>
               {/if}
@@ -351,11 +351,11 @@
                       <Button width="100%" height="120px" on:click={gotoPage(url, { replaceState: false })} border={$page.url.pathname === url} basic rounded>
                         <FlexContainer column align_items="center" justify_content="center" color="inherit" padding="0.5rem" gap="0.5rem" relative>
                           {#await import(`../materialIcons/${icon}.svelte`)}
-                            <AppsIcon dimension="30px" opacity='0' />
+                            <AppsIcon dimension="30px" opacity="0" />
                           {:then Icon}
                             <Icon.default dimension="30px" color="var(--basic-text-color)" />
                           {:catch}
-                            <AppsIcon dimension="30px" color="var(--basic-text-color)" opacity='0' />
+                            <AppsIcon dimension="30px" color="var(--basic-text-color)" opacity="0" />
                           {/await}
                           <span class="xs"><strong>{label}</strong></span>
                           {#if planConfig?.plan && !planConfig?.default}

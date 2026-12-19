@@ -67,9 +67,7 @@
       {#if disabled}
         <GridContainer template_columns="18px auto" align_items="center" margin="0 0 0 0" gap="0.5rem">
           <AnnouncementIcon color="var(--warning-color)" dimension="18px" />
-          <span class="note"
-            ><a href="/billing/core">Your plan</a> does not support sending outbound mail!</span
-          >
+          <span class="note"><a href="/billing/core">Your plan</a> does not support sending outbound mail!</span>
         </GridContainer>
       {/if}
       <GridContainer align_items="center" template_columns="auto 1fr" padding="0.5rem" gap="0.5rem 0.7rem" bgColor="var(--new-layer-color)" rounded border>

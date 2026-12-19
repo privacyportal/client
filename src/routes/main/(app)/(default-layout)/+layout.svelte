@@ -11,10 +11,7 @@
     isDarkBrowserColorScheme.set(window.matchMedia('(prefers-color-scheme: dark)').matches);
   }
 
-  const unsubscribeSession = session.subscribe(($session) => Promise.allSettled([
-    loadSessionAccess($session),
-    loadMasterKey($session)
-  ]));
+  const unsubscribeSession = session.subscribe(($session) => Promise.allSettled([loadSessionAccess($session), loadMasterKey($session)]));
 
   onMount(() => {
     detectBrowserColorScheme();

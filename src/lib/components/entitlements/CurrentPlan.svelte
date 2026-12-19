@@ -4,16 +4,7 @@
   import Button from '$lib/components/common/Button.svelte';
   import Tag from '$lib/components/common/Tag.svelte';
 
-  import {
-    money,
-    applyBps,
-    bpsPercent,
-    day,
-    fromNow,
-    discountDuration,
-    statusLabel,
-    gridCell
-  } from '$lib/modules/billing/format';
+  import { money, applyBps, bpsPercent, day, fromNow, discountDuration, statusLabel, gridCell } from '$lib/modules/billing/format';
   import { cancelPlan, revertChange } from '$lib/modules/requests';
   import { previews } from '$lib/modules/billing/catalog';
   import { run } from '$lib/stores/billing';
@@ -39,7 +30,7 @@
    */
   $: previewFor = previews(billing);
   $: previewOf = Object.keys(previewFor).find((k) => previewFor[k].current) ?? null;
-  $: titleCard = previewOf ? (billing.plans.find((p) => p.plan === previewOf) ?? card) : card;
+  $: titleCard = previewOf ? billing.plans.find((p) => p.plan === previewOf) ?? card : card;
   $: tag = previewOf
     ? { text: previewFor[previewOf].kind === 'beta' ? 'Beta' : 'Trial', color: 'var(--beta-color)' }
     : current
@@ -87,9 +78,7 @@
     if (!current) return onDefault ? 'No charge. Upgrade whenever you need more.' : null;
     if (current.type === 'beta' && current.period_end == null) {
       const sunset = billing.beta?.sunset_at;
-      return sunset
-        ? `Free while the beta runs, until ${day(sunset)}.`
-        : 'Free while the beta runs.';
+      return sunset ? `Free while the beta runs, until ${day(sunset)}.` : 'Free while the beta runs.';
     }
     if (current.period_end == null) return null;
     if (endsSoon) return `Access ends ${day(current.period_end)}.`;
@@ -100,14 +89,22 @@
 
   async function undo() {
     busy = true;
-    await run(() => revertChange({ entitlement_id: current.entitlement_id }), 'Your plan continues as it is.', () => fetchBilling(product));
+    await run(
+      () => revertChange({ entitlement_id: current.entitlement_id }),
+      'Your plan continues as it is.',
+      () => fetchBilling(product)
+    );
     busy = false;
   }
 
   async function cancel() {
     if (!confirm('Cancel at the end of this billing period?')) return;
     busy = true;
-    await run(() => cancelPlan({ entitlement_id: current.entitlement_id }), 'Your plan will end when this period closes.', () => fetchBilling(product));
+    await run(
+      () => cancelPlan({ entitlement_id: current.entitlement_id }),
+      'Your plan will end when this period closes.',
+      () => fetchBilling(product)
+    );
     busy = false;
   }
 </script>
@@ -157,14 +154,11 @@
 
   {#if scheduled?.type === 'downgrade'}
     <p class="scheduled">
-      Changing to {billing.plans.find((p) => p.plan === scheduled.to_plan)?.display_name ??
-        scheduled.to_plan} on {day(scheduled.effective_at)}. You keep everything on this plan until
-      then.
+      Changing to {billing.plans.find((p) => p.plan === scheduled.to_plan)?.display_name ?? scheduled.to_plan} on {day(scheduled.effective_at)}. You keep everything on this plan until then.
     </p>
   {:else if endsSoon}
     <p class="scheduled">
-      Set to end {fromNow(scheduled?.effective_at ?? current.period_end)}. Nothing more will be
-      charged.
+      Set to end {fromNow(scheduled?.effective_at ?? current.period_end)}. Nothing more will be charged.
     </p>
   {/if}
 

@@ -4,7 +4,7 @@ export const SESSION_TIMED_OUT_CODE = 'SESSION_TIMED_OUT';
 export const DEFAULT_ERROR_MESSAGE = 'Unexpected Error. Please try again later.';
 
 export class CustomError extends Error {
-  constructor({ message, status=undefined, body=undefined }) {
+  constructor({ message, status = undefined, body = undefined }) {
     super(message);
     if (status) Object.defineProperty(this, 'status', { value: status });
     if (body) Object.defineProperty(this, 'body', { value: body });

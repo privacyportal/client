@@ -51,22 +51,14 @@
           </GridContainer>
 
           {#if row.percent != null}
-            <div
-              class="bar"
-              role="progressbar"
-              aria-valuenow={row.percent}
-              aria-valuemin="0"
-              aria-valuemax="100"
-              aria-label={row.label}
-            >
+            <div class="bar" role="progressbar" aria-valuenow={row.percent} aria-valuemin="0" aria-valuemax="100" aria-label={row.label}>
               <span style:width={`${row.percent}%`} />
             </div>
           {/if}
 
           {#if row.rate_limited}
             <p class="note">
-              You have hit this limit. It frees up on {day(row.resets_at)}, or right away if you
-              move to a larger plan.
+              You have hit this limit. It frees up on {day(row.resets_at)}, or right away if you move to a larger plan.
             </p>
           {/if}
         </li>

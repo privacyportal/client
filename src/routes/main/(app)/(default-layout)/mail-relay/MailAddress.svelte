@@ -449,7 +449,7 @@
 
     {#if editMode}
       {#if !accountFeatures?.email_encryption && !deactivated_at}
-        <UpgradePrompt product="core"/>
+        <UpgradePrompt product="core" />
       {:else if accountFeatures?.outbound_mail || !isDefaultPlan}
         {#if !deactivated_at && !oauth_app_id}
           <NewRecipient {id} acct_id={fwd_to} privacyAddress={value} disabled={!accountFeatures?.outbound_mail} />

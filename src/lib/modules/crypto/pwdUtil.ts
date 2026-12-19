@@ -1,4 +1,4 @@
-export async function generatePassword(groupSize=6, groupCount=3) {
+export async function generatePassword(groupSize = 6, groupCount = 3) {
   const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz123456789';
   const ALPHABET_LEN = ALPHABET.length;
 

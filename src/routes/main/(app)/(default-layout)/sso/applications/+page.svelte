@@ -21,11 +21,11 @@
 
   onMount(() => {
     homeButton.set('/sso/authorized-apps');
-  })
+  });
 
   onDestroy(() => {
     homeButton.set(null);
-  })
+  });
 </script>
 
 <Modal bind:open={newApplicationModalOpened} header minWidth="300px" maxWidth="500px">

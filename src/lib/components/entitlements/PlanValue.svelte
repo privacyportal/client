@@ -97,7 +97,8 @@
     color: var(--disabled-color);
   }
   /* 600 reads as regular in the app font; bold matches <strong>. */
-  span.bold, .bold span {
+  span.bold,
+  .bold span {
     font-weight: bold;
   }
 
