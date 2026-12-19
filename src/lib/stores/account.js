@@ -28,8 +28,6 @@ export const sessionPlans = derived(sessionAccess, ($sessionAccess) => {
   );
 });
 
-export const MONTHLY_PRICE = 300;
-
 export const certificates = writable([]);
 export const issueCertLoading = writable(false);
 

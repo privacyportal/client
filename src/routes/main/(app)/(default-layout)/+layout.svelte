@@ -1,4 +1,5 @@
 <script>
+  import { browser } from '$app/env';
   import '$lib/../app.css';
   import Header from '$lib/components/common/Header.svelte';
   import Login from '$lib/components/common/Login.svelte';
@@ -11,7 +12,7 @@
     isDarkBrowserColorScheme.set(window.matchMedia('(prefers-color-scheme: dark)').matches);
   }
 
-  const unsubscribeSession = session.subscribe(($session) => Promise.allSettled([loadSessionAccess($session), loadMasterKey($session)]));
+  const unsubscribeSession = browser ? session.subscribe(($session) => Promise.allSettled([loadSessionAccess($session), loadMasterKey($session)])) : () => {};
 
   onMount(() => {
     detectBrowserColorScheme();
