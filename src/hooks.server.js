@@ -1,4 +1,5 @@
-export const handleError = ({ error, event, status, message }) => {
+export const handleError = ({ error, event, status }) => {
   console.error(status, event.url.pathname, error);
-  return { message };
+  // puts the stack on the error page: never deploy this
+  return { message: error instanceof Error ? (error.stack ?? error.message) : String(error) };
 };
